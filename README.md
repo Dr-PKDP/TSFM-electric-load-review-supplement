@@ -9,11 +9,10 @@ Supplement to "Do Time-Series Foundation Models Outperform Locally Trained Forec
 | Supplementary_search_log.csv | 260 records of the second query with primary-set match and decision for each |
 | Hand_check_priority.csv | Items for human adjudication (verdict disagreements, mixed verdicts, extreme ratios, partial-text studies); the last column is for the decision |
 | Supplementary_data_load_review.xlsx | 81-comparison extraction, regime summaries and contrasts, recoding units, studies and agreement, second-query candidates, unassessed records, funnel reconciliation, tuning shares, reference map |
-| Fig_S1_flow.svg | Analysis flow |
 | code/analysis_regime_stats.py | Shares, medians and contrasts with the study-cluster bootstrap (20,000 resamples, seed 20261218) |
 | code/tuning_shares.py | Tuning-category win shares under both codings |
 | data/ | Input tables read by the scripts |
-| verify/ | Recoding prompt, reader assignments and outputs, agreement and sensitivity scripts |
+| verify/ | Recoding prompt, reader assignments and outputs, agreement and sensitivity scripts (earlier-draft reference numbering) |
 
 ## Terms and counts
 
