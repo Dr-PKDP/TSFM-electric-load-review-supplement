@@ -1,0 +1,374 @@
+[
+ {
+  "ref": 6,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 1,
+  "tsfm_list": [
+   "Chronos-2"
+  ],
+  "n_baseline": 9,
+  "baseline_list": [
+   "Persistence (same-day-type)",
+   "Linear",
+   "LightGBM",
+   "MLP",
+   "CNN",
+   "LSTM",
+   "N-HITS",
+   "Transformer",
+   "TFT"
+  ],
+  "tuning": "budget",
+  "overlap": "documented",
+  "overlap_dataset": "Electricity-287 (UCI ElectricityLoadDiagrams 2011-2014); authors state its training portion is in Chronos-2 pretraining",
+  "regimes": {
+   "ZS-cov": {
+    "best_tsfm": "Chronos-2 (zero-shot, weather+holiday covariates)",
+    "best_baseline": "Transformer (HPO-tuned, trained from scratch)",
+    "metric": "MAE (MW) TransnetBW, MAE (kW) FeederBW, nMAE Electricity-287; 96 h horizon, hourly origins",
+    "tsfm_value": null,
+    "baseline_value": null,
+    "error_ratio": 1.092,
+    "verdict": "L"
+   }
+  },
+  "same_conditions": "na",
+  "notes": "Table 4 (PDF) read. Per-dataset ratios Chronos-2/Transformer: TransnetBW 186.5/143.6=1.299 (L); FeederBW 3.22/3.18=1.013 (T); Electricity-287 nMAE 7.92/7.99=0.991 (T; MAE 42.2/40.6=1.039) ; headline = geometric mean of the three ratios = 1.092. Authors' abstract: Transformers beat established methods by 6.6-10.7%, Chronos-2 'competitive' on two datasets, fails on TSO holidays. Electricity-287 is explicitly not zero-shot (in Chronos-2 pretraining) - the one near-win is contaminated. A univariate Chronos-2 ablation exists only as a figure (Fig 7), no numbers extracted so ZS-uni not coded. YAformer is the authors' proposal (10 methods incl. YAformer); excluded from the baseline count. Baselines: 100-config Bayesian HPO (W&B) per deep model; LightGBM local models. Monthly retraining of baselines on TransnetBW/FeederBW; Chronos-2 never retrained (pretrained, no FT)."
+ },
+ {
+  "ref": 18,
+  "access": "partial",
+  "is_load": true,
+  "n_tsfm": 2,
+  "tsfm_list": [
+   "Chronos-Bolt-Small",
+   "TimesFM 2.5"
+  ],
+  "n_baseline": 6,
+  "baseline_list": [
+   "SeasonalNaive",
+   "SARIMA (grid-tuned, AICc)",
+   "XGBoost (grid-tuned)",
+   "DLinear",
+   "PatchTST",
+   "iTransformer (univariate)"
+  ],
+  "tuning": "budget",
+  "overlap": "documented",
+  "overlap_dataset": "ECL (UCI ElectricityLoadDiagrams) is in TimesFM pretraining (Electricity hourly/15-min) and Chronos Benchmark-I training portion; ETTh1 held out of TimesFM/zero-shot for Chronos",
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "TimesFM 2.5 (marginally ahead of Chronos-Bolt-Small)",
+    "best_baseline": "iTransformer (H=24,96,168; DLinear within 4%)",
+    "metric": "MAE, ECL aggregate load, mean of 5 seeds for trained models; 336 h context",
+    "tsfm_value": null,
+    "baseline_value": null,
+    "error_ratio": 7.54,
+    "verdict": "L"
+   }
+  },
+  "same_conditions": "na",
+  "notes": "Full paper text not accessible (IEEE paywall: abstract + intro only). Numbers taken from the authors' public repo results/main_results_final.csv (github.com/cndfdv/electr_forecast), which the README says reproduces the paper's tables. ECL MAE: H24 TimesFM 259,345 vs iTransformer mean 26,083 (ratio 9.94); H96 262,766 vs 37,548 (7.00); H168 265,045 vs 43,042 (6.16); headline = geometric mean 7.54 (abstract says 'roughly an order of magnitude'). ETTh1/HUFL secondary: TSFMs within a few percent (e.g. H168 TimesFM 3.787 vs DLinear 3.687 = 1.03; H24 Chronos-Bolt best 3.004 vs DLinear 3.066 = 0.98) - ETTh1 is not coded into the headline. CAUTION: on ECL SeasonalNaive, SARIMA and both TSFMs all show wMAPE 30-39% while NeuralForecast models and XGBoost show 3-5%; a seasonal-naive wMAPE of ~39% on aggregate ECL load is implausible, so a scale/alignment asymmetry between pipelines (harness artefact) is likely and the 7.5x gap should not be taken at face value. Paper treats pretraining contamination as a limitation. Zero-shot only; no fine-tuning, no covariates."
+ },
+ {
+  "ref": 24,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 2,
+  "tsfm_list": [
+   "Chronos-Bolt base",
+   "Chronos-2"
+  ],
+  "n_baseline": 6,
+  "baseline_list": [
+   "Daily persistence",
+   "Weekly persistence",
+   "Weekday hybrid",
+   "Tuned daily-weekly blend",
+   "Ridge (correction to weekly persistence)",
+   "LightGBM (correction to weekly persistence)"
+  ],
+  "tuning": "budget",
+  "overlap": "documented",
+  "overlap_dataset": "ElectricityLoadDiagrams2011-2014 Portugal meters T1-T3 (Monash electricity hourly) - UCI Electricity/Monash electricity hourly is in Chronos Benchmark-I training portion and TimesFM; authors themselves flag possible overlap",
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "Chronos-2 (no covariates, cross-learning off, 2048 h context)",
+    "best_baseline": "validation-selected seasonal reference (best of daily/weekly/hybrid/blend)",
+    "metric": "MAE; median case-level gain vs reference, 60 cases (8 series x 4 quarters x 24 h/168 h)",
+    "tsfm_value": null,
+    "baseline_value": null,
+    "error_ratio": 0.805,
+    "verdict": "W"
+   }
+  },
+  "same_conditions": "na",
+  "notes": "Error ratio derived as 1 - median gain: 24 h 1-0.234=0.766, 168 h 1-0.153=0.847, geometric mean 0.805. Against fixed weekly persistence the gains are larger (39.0%/18.7%), i.e. the paper's point is that the weaker reference inflates wins. Chronos-Bolt: 18.4%/11.9% gain vs selected reference (ratios 0.816/0.881). Trained local models (Ridge/LightGBM, small validation grid) beat the selected seasonal reference in only 7/30 (24 h) and 4/30 (168 h) cases and were never better than Chronos except the near-constant Portugal T3 meter (99.4% of hours equal to previous week); Chronos-2 clearly beats trained model in 24/30 and 21/30 cases. Because the selected reference is the stronger baseline it is used as 'best baseline'. No pooled MAE across series (units differ), so no tsfm_value/baseline_value. Exploratory, frozen after a pilot; Q4 repeats pilot period; both models same family. Other test data: Tetouan UCI, Victoria elecdemand (in LOTSA, Moirai not evaluated), Sceaux household (LOTSA, Moirai not evaluated)."
+ },
+ {
+  "ref": 30,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 4,
+  "tsfm_list": [
+   "TimesFM 2.5",
+   "Chronos-2",
+   "Moirai 2.0",
+   "TiRex"
+  ],
+  "n_baseline": 4,
+  "baseline_list": [
+   "DLinear",
+   "PatchTST",
+   "Informer",
+   "TimesNet"
+  ],
+  "tuning": "budget",
+  "overlap": "none_documented",
+  "overlap_dataset": null,
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "Moirai 2.0 (best univariate TSFM on all three datasets)",
+    "best_baseline": "TimesNet (trained with historical covariates)",
+    "metric": "MAE; ISO-NE 503.93 vs 566.78, NAU 71.80 vs 72.54, CAISO 646.17 vs 698.20; geometric mean of ratios (0.889, 0.990, 0.925)",
+    "tsfm_value": null,
+    "baseline_value": null,
+    "error_ratio": 0.934,
+    "verdict": "W"
+   },
+   "ZS-cov": {
+    "best_tsfm": "Chronos-2 zero-shot, perfect future covariates (sigma=0)",
+    "best_baseline": "TimesNet",
+    "metric": "MAE; ISO-NE 266.25 vs 263.98, NAU 52.80 vs 51.29, CAISO 550.00 vs 549.18; geometric mean (1.009, 1.029, 1.001)",
+    "tsfm_value": null,
+    "baseline_value": null,
+    "error_ratio": 1.013,
+    "verdict": "T"
+   },
+   "FT": {
+    "best_tsfm": "Chronos-2 full fine-tuned, perfect future covariates (sigma=0)",
+    "best_baseline": "TimesNet",
+    "metric": "MAE; ISO-NE 229.82 vs 263.98, NAU 45.32 vs 51.29, CAISO 478.77 vs 549.18; geometric mean (0.871, 0.884, 0.872)",
+    "tsfm_value": null,
+    "baseline_value": null,
+    "error_ratio": 0.875,
+    "verdict": "W"
+   }
+  },
+  "same_conditions": "unclear",
+  "notes": "Tables IV and V read. Covariate-regime sensitivity: with past covariates only (Table IV) Chronos-2 ZS vs TimesNet geometric-mean ratio 0.884 (W) and FT 0.82-0.87; with noisy future covariates TimesNet overtakes Chronos-2: sigma=5 ZS geomean 1.377 (L), FT 1.150 (L). The ZS-cov verdict T is for sigma=0 only. Only Chronos-2 is fine-tuned (1000 steps full FT); TSFM context length per model chosen as the best of 256..max on the test setup (selected by lowest error - possible optimistic selection; unclear whether on validation); FT context not stated, hence same_conditions unclear. Baseline hyperparameters chosen by random search on ISO-NE only, then reused on NAU and CAISO. Authors state no test data in disclosed pretraining corpora (ISO-NE, anonymous NAU, CAISO 2021-2025) - own claim, not in the overlap file. TimesFM 2.5 XReg not used. Single test year per dataset, single seed apparently."
+ },
+ {
+  "ref": 36,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 3,
+  "tsfm_list": [
+   "Chronos-2 (Base, 120M)",
+   "MOMENT-Large (385M, fine-tune/linear probe only)",
+   "GTT-Large (57M)"
+  ],
+  "n_baseline": 5,
+  "baseline_list": [
+   "Average (mean predictor)",
+   "AutoARIMA",
+   "MLP",
+   "DLinear",
+   "CatBoost"
+  ],
+  "tuning": "not_reported",
+  "overlap": "none_documented",
+  "overlap_dataset": null,
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "Chronos-2 zero-shot univariate",
+    "best_baseline": "CatBoost with known calendar covariates (best baseline in any configuration; best univariate baseline is DLinear 15.46)",
+    "metric": "MAE (kWh per 15-min), steel plant, 96-step horizon",
+    "tsfm_value": 11.31,
+    "baseline_value": 10.5,
+    "error_ratio": 1.077,
+    "verdict": "L"
+   },
+   "ZS-cov": {
+    "best_tsfm": "Chronos-2 zero-shot, known calendar covariates",
+    "best_baseline": "CatBoost (known covariates)",
+    "metric": "MAE",
+    "tsfm_value": 11.91,
+    "baseline_value": 10.5,
+    "error_ratio": 1.134,
+    "verdict": "L"
+   },
+   "FT": {
+    "best_tsfm": "Chronos-2 fine-tuned, univariate (10.03; with known covariates 10.34)",
+    "best_baseline": "CatBoost (known covariates)",
+    "metric": "MAE",
+    "tsfm_value": 10.03,
+    "baseline_value": 10.5,
+    "error_ratio": 0.955,
+    "verdict": "W"
+   }
+  },
+  "same_conditions": "yes",
+  "notes": "Only the Steel Industry Energy Consumption dataset (UCI, one plant, 15-min, 66/17/17 chronological split; electricity use kWh) is load; the CNC spindle-current dataset is not electric load and is not coded. Numbers from the authors' supplementary steel_results_mae.xlsx (matches text: FT Chronos 2 10.03, ZS 11.31, CAT 10.50, MLP 12.38). Ratios use the best baseline overall (CatBoost with calendar covariates) as instructed; against like-for-like univariate baselines the picture flips: ZS Chronos-2 11.31 vs DLinear 15.46 = 0.73 (W), FT 10.03/15.46 = 0.65 (W); with known covariates FT Chronos-2 10.34 vs CAT 10.50 = 0.985 (T), ZS 11.91 vs CAT 1.134 (L). Authors' framing ('TSFMs consistently outperform classical baselines') holds only for the univariate comparison. Baseline hyperparameters are in the GitHub repo (hyperparameters folder), not in the paper text and not inspected, hence tuning not_reported. Single dataset, single split. GTT pretrained partly on in-house manufacturing data (undocumented). 6-page proceedings paper."
+ },
+ {
+  "ref": 42,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 3,
+  "tsfm_list": [
+   "Chronos-2",
+   "Timestral-209M",
+   "TimesFM 2.5"
+  ],
+  "n_baseline": 2,
+  "baseline_list": [
+   "Weekly-lag regression (D-2, D-7 lags + calendar; weather terms in weather study)",
+   "Seasonal naive (same half-hour one week earlier)"
+  ],
+  "tuning": "fixed",
+  "overlap": "unknown",
+  "overlap_dataset": "GB national demand (Elexon/NESO) - authors state backtest overlaps models' possible training data; not documented in the overlap file",
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "Timestral-209M (no weather, no calendar)",
+    "best_baseline": "Weekly-lag regression with calendar",
+    "metric": "Mean daily MAE (MW), GB national demand day-ahead, 960-day backtest 16 Mar 2024-31 Oct 2026",
+    "tsfm_value": 1409,
+    "baseline_value": 1541,
+    "error_ratio": 0.914,
+    "verdict": "W"
+   },
+   "ZS-cov": {
+    "best_tsfm": "Chronos-2 with ECMWF forecast weather (zero-shot)",
+    "best_baseline": "Weekly-lag regression with the same weather",
+    "metric": "Mean daily MAE (MW), same window",
+    "tsfm_value": 980,
+    "baseline_value": 1014,
+    "error_ratio": 0.966,
+    "verdict": "W"
+   }
+  },
+  "same_conditions": "na",
+  "notes": "Zenodo report v2 (non-peer-reviewed; author's preregistered study, GitHub repo + RESULTS.md read). ZS-uni first-study full window (1,035 days): Chronos-2 0.928, Timestral 0.910, TimesFM 2.5 1.009 of regression (1,553 MW). ZS-cov Chronos-2/regression 0.966 with 90% interval 0.931-1.001 (includes 1, so the W is marginal and not confirmatory); Timestral 1.074 and TimesFM 2.5 (corrected, one-day calls) 1.597 are worse than regression with weather. Models and regression with calendar: on bank holidays models lose; regression given calendar+weather beats models (E5: Chronos-2 0.903 only after regression is given calendar). NESO operational day-ahead forecast (694-700 MW) beats every model and the regression with 2.0-2.3x less error; it is an operational system forecast, not a fitted baseline, and is excluded from baseline count. Version 1 had a TimesFM batching leak, corrected in v2 - v2 numbers used. Single series, one country, one horizon. Regression is not hyperparameter-tuned (refit daily on a year of data)."
+ },
+ {
+  "ref": 48,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 8,
+  "tsfm_list": [
+   "Chronos",
+   "Chronos-Bolt",
+   "Lag-Llama",
+   "Moirai 1.1",
+   "Sundial",
+   "Time-MoE",
+   "TimesFM",
+   "TimesFM 2.0"
+  ],
+  "n_baseline": 6,
+  "baseline_list": [
+   "PatchTST",
+   "TFT",
+   "VanillaTransformer",
+   "iTransformer",
+   "SeasonalAverage",
+   "Naive"
+  ],
+  "tuning": "fixed",
+  "overlap": "documented",
+  "overlap_dataset": "IDEAL (documented in Moirai, Sundial, Time-MoE pretraining; authors excluded those three TSFMs on IDEAL, so the remaining TSFMs are evaluated on IDEAL without documented overlap)",
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "Chronos-Bolt / TimesFM / TimesFM 2.0 (best per dataset)",
+    "best_baseline": "PatchTST (best trained-from-scratch model on every dataset)",
+    "metric": "MAEh (per-household averaged MAE), average over input sizes 24/96/168 h and horizons 24/96/168 h; ratios IDEAL 0.509/0.516=0.986, Lower Saxony 0.490/0.494=0.992, REFIT 0.528/0.535=0.987, Southern Germany 0.478/0.499=0.958; geometric mean",
+    "tsfm_value": null,
+    "baseline_value": null,
+    "error_ratio": 0.981,
+    "verdict": "T"
+   }
+  },
+  "same_conditions": "na",
+  "notes": "Source: arXiv 2410.09487 latest version (Jan 2026), the preprint of the IEEE Access paper; Table VI read in full, plus Table VII. Verdict is borderline (0.9807 vs 0.98 cut); every one of four datasets favours the best TSFM, but by 1-4%. Best SeasonalAverage baseline is clearly behind (e.g. 0.539-0.609). With the shortest 24 h input PatchTST beats most TSFMs; with 96-168 h inputs TSFMs lead (Table VII: Chronos-Bolt 0.47-0.49 vs PatchTST 0.50-0.51 at 168 h input). Moirai 1.1 and Lag-Llama worse than SeasonalAverage. TFS Transformers trained univariate with NeuralForecast default hyperparameters, no tuning (authors list this as a limitation). TSFMs not fine-tuned. Other non-IDEAL datasets (REFIT, Lower Saxony, Southern Germany) are documented as not in any pretraining corpus; Electricity, London Smart Meters and Ausgrid were dropped because of pretraining overlap. Only zero-shot regime exists."
+ },
+ {
+  "ref": 54,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 3,
+  "tsfm_list": [
+   "Moirai-1.0-R-base (91M)",
+   "TimesFM-1.0-200M",
+   "Chronos-T5-base (200M)"
+  ],
+  "n_baseline": 3,
+  "baseline_list": [
+   "N-BEATS",
+   "DeepAR",
+   "TFT"
+  ],
+  "tuning": "not_reported",
+  "overlap": "none_documented",
+  "overlap_dataset": null,
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "Chronos-T5-base zero-shot (24 h context, 6 h horizon)",
+    "best_baseline": "TFT",
+    "metric": "MASE, mean over 8 zones x 4 seasons; electric signals only: Light 0.32 vs 0.17, HVAC 0.27 vs 0.24; geometric mean of ratios (1.88, 1.125)",
+    "tsfm_value": null,
+    "baseline_value": null,
+    "error_ratio": 1.455,
+    "verdict": "L"
+   },
+   "FT": {
+    "best_tsfm": "Chronos-T5-base + PEFT (LoRA) / full FT (1000 steps)",
+    "best_baseline": "TFT",
+    "metric": "MASE; Light 0.15 vs 0.17, HVAC 0.20 (FullFT) vs 0.24; geometric mean (0.882, 0.833)",
+    "tsfm_value": null,
+    "baseline_value": null,
+    "error_ratio": 0.857,
+    "verdict": "W"
+   }
+  },
+  "same_conditions": "yes",
+  "notes": "Single office building (SUSTIE, Japan), 15-min, 24 h context, 6 h horizon, work-days only; 3 months preceding each test period used to train baselines and fine-tune Chronos. Only Light (lighting/appliance power) and HVAC electrical energy are electric load; Occupancy and CO2 signals are not and are excluded from the coded ratios (is_load is therefore true only for half the signals). MASE reported to 2 decimals, so ratios are coarse. Table 1: Occ and CO2 similar pattern (ZS TSFM worse than TFT, FT TSFM better). Authors say zero-shot with 24 h context falls short of trained models; longer context (3-5 days) improves ZS but only plotted for Occupancy (Fig 1, no numbers) so not coded. TFT is the best baseline on every electric signal. Baseline hyperparameters / training budget not described (GluonTS implementations). Moirai only 1.0-R-base; TimesFM 1.0. Authors note pretraining contains SpanishEnergyAndWeather and AustralianElectricity but not the SUSTIE data."
+ },
+ {
+  "ref": 60,
+  "access": "partial",
+  "is_load": true,
+  "n_tsfm": 1,
+  "tsfm_list": [
+   "TTM (Tiny Time Mixers) backbone, fine-tuned inside the authors' FreqMixer side-network"
+  ],
+  "n_baseline": 7,
+  "baseline_list": [
+   "PatchTST",
+   "DLinear",
+   "iTransformer",
+   "TSMixer",
+   "TimeMixer",
+   "LSTM+MLP",
+   "MLP"
+  ],
+  "tuning": "fixed",
+  "overlap": "none_documented",
+  "overlap_dataset": null,
+  "regimes": {
+   "FT": {
+    "best_tsfm": "FreqMixer (TTM backbone + covariate SideNet, PEFT, authors' proposed method)",
+    "best_baseline": "MLP (named 'SOTA baseline')",
+    "metric": "MAPE (transformer load, 160+ transformers, Spring Festival 2024, 5 day context -> 3 day horizon)",
+    "tsfm_value": null,
+    "baseline_value": null,
+    "error_ratio": 0.764,
+    "verdict": "W"
+   }
+  },
+  "same_conditions": "na",
+  "notes": "Full text read via MDPI HTML but Table 1-4 are images, so only the text-stated effect was extracted: 'FreqMixer achieves 24% lower MAPE ... than the SOTA baseline MLP' (abstract: 23.65%) -> ratio 0.7635. FreqMixer is the authors' own method built on a TSFM, so it counts as the best TSFM (adapted); plain TTM fine-tuning (head/full) numbers sit in Table 1 and were not readable - text says FreqMixer improves MAPE ~20% over simple full-tune/head-tune, so plain-TTM-vs-MLP is likely much closer to 1 (roughly 0.95 by chaining, speculative). No zero-shot result reported. Baselines use Neuralforecast/TSLib recommended hyperparameters, 50 epochs, same setup; XGBoost/ARIMA deliberately excluded (so the baseline set lacks tree/statistical models). Private data (southern China transformer loads, not released). Test period is a single festival window (Spring Festival 2024), the event the method is designed for - favourable to the proposed method. ETTh1 used only for a parameter-efficiency ablation. Sharply restricted: not a general load benchmark."
+ }
+]

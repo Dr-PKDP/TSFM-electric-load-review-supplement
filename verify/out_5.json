@@ -1,0 +1,369 @@
+[
+ {
+  "ref": 15,
+  "access": "abstract",
+  "is_load": true,
+  "n_tsfm": 2,
+  "tsfm_list": [
+   "Chronos-Bolt small",
+   "TimesFM 2.5"
+  ],
+  "n_baseline": 3,
+  "baseline_list": [
+   "Seasonal naive",
+   "Holt-Winters",
+   "XGBoost (lag/calendar features)"
+  ],
+  "tuning": "not_reported",
+  "overlap": "unknown",
+  "overlap_dataset": null,
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "Chronos-Bolt small",
+    "best_baseline": "not extractable from abstract (seasonal naive / Holt-Winters / lag-calendar XGBoost)",
+    "metric": "MAE (mean over 40 clients x 12 target days, 24 h ahead)",
+    "tsfm_value": 9.01,
+    "baseline_value": null,
+    "error_ratio": null,
+    "verdict": "W"
+   }
+  },
+  "same_conditions": "na",
+  "notes": "Only IEEE abstract, introduction opening and reference list were reachable (paywalled); results tables not read. Abstract: Chronos-Bolt small has the lowest MAE at every history length (9.01 at 3 d to 5.96 at 28 d); TimesFM 2.5 10.06 to 6.13, with 3-day mean 'similar to seasonal naive'. Baseline MAEs are not given, so no ratio is computed; verdict W rests on the abstract's 'lowest MAE at every history length' claim and the size of the margin is unknown. Two local LLMs (Gemma 4 12B, Llama 3.2) are evaluated but are not TSFMs. Cold-start protocol: 3/7/14/28 days of hourly history, 24 h ahead, 40 clients. Dataset identity not stated in the abstract (reference list cites GEFCom2012 and Grabner et al. 2023, unconfirmed), so overlap unknown. Baseline tuning not reported in accessible text."
+ },
+ {
+  "ref": 21,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 1,
+  "tsfm_list": [
+   "Lag-Llama"
+  ],
+  "n_baseline": 3,
+  "baseline_list": [
+   "Auto-ARIMA",
+   "Linear regression (time encodings + temperature)",
+   "TiDE"
+  ],
+  "tuning": "fixed",
+  "overlap": "none_documented",
+  "overlap_dataset": null,
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "Lag-Llama (zero-shot)",
+    "best_baseline": "TiDE",
+    "metric": "MAE (validation set, 48 h ahead at 15-min)",
+    "tsfm_value": 43.9,
+    "baseline_value": 22.81,
+    "error_ratio": 1.92,
+    "verdict": "L"
+   },
+   "FT": {
+    "best_tsfm": "Lag-Llama (fine-tuned)",
+    "best_baseline": "TiDE",
+    "metric": "MAE (validation set)",
+    "tsfm_value": 13.25,
+    "baseline_value": 22.81,
+    "error_ratio": 0.581,
+    "verdict": "W"
+   }
+  },
+  "same_conditions": "yes",
+  "notes": "Single proprietary Hungarian hypermarket series (Sep 2007-Jul 2008, 15-min), single holdout validation window from 2008-05-18 to 2008-07-11 (test set reserved, not used); results table: Auto-ARIMA 69.36, LR 25.90, TiDE 22.81, Lag-Llama ZS 43.9, Lag-Llama FT 13.25 (MAE; MAPE and R2 also given). Lag-Llama is univariate (no temperature/holiday covariates) while LR and TiDE get time encodings plus temperature, so ZS-uni is not covariate-matched. TiDE configuration reported (2+2 layers, hidden 512, 150 epochs, RAdam) with no search; ARIMA is Auto-ARIMA; hence 'fixed'. Lag-Llama fine-tuning protocol (epochs, learning rate, context) not detailed. Zero-shot and fine-tuned results use the same validation window, horizon and metric; Lag-Llama context length not separately stated. Proprietary dataset, so no documented pretraining overlap. A Springer chapter with the same authors and abstract exists (10.1007/978-3-031-91686-1_8)."
+ },
+ {
+  "ref": 27,
+  "access": "partial",
+  "is_load": true,
+  "n_tsfm": 2,
+  "tsfm_list": [
+   "Time-MoE-200M (pretrained)",
+   "Time-MoE-200M + LoRA",
+   "Chronos-T5-Small (zero-shot)"
+  ],
+  "n_baseline": 5,
+  "baseline_list": [
+   "LSTM",
+   "GRU",
+   "NLinear",
+   "Transformer (small encoder-only, from scratch)",
+   "ASTGRN"
+  ],
+  "tuning": "not_reported",
+  "overlap": "none_documented",
+  "overlap_dataset": null,
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "Time-MoE-200M pretrained",
+    "best_baseline": "Transformer (from scratch, trained on Group A)",
+    "metric": "WMAPE (%), zero-shot spatial transfer to 138 unseen stations",
+    "tsfm_value": 22.6,
+    "baseline_value": 20.05,
+    "error_ratio": 1.127,
+    "verdict": "L"
+   },
+   "FT": {
+    "best_tsfm": "Time-MoE-200M + LoRA",
+    "best_baseline": "Transformer (from scratch)",
+    "metric": "WMAPE (%): spatial-transfer 19.22 vs 20.05 (0.959); data-rich 18.56 vs 19.16 (0.969)",
+    "tsfm_value": 19.22,
+    "baseline_value": 20.05,
+    "error_ratio": 0.964,
+    "verdict": "W"
+   }
+  },
+  "same_conditions": "yes",
+  "notes": "Tasks: EV charging station load (kW), UrbanEV, 275 Shenzhen stations, hourly, 24 h in / 24 h out; I treat EV-charging load as electric load. Read text of Sections III-IV but Table 2 and Fig. 3 numbers were not extractable, so figures come from the prose. ZS-uni: pretrained Time-MoE 22.60 vs best trained baseline Transformer 20.05 WMAPE on the 138 held-out stations; in the data-rich setting the paper says pretrained Time-MoE is worse than all trained baselines (derived about 23.6 vs 19.16, ratio about 1.23, from the stated 21.3% LoRA gain), and in the few-shot setting pretrained 27.40 vs LoRA 27.12 with best baseline NLinear (value not in text). Chronos is worse than all trained baselines (>44% higher WMAPE than the best). FT: LoRA has the lowest WMAPE in data-rich (18.56), few-shot (27.12) and transfer (19.22); but the from-scratch Transformer has marginally lower MAE and RMSE in the data-rich setting, so the W depends on the WMAPE headline metric. FT ratio is the geometric mean of 0.959 and 0.969. Baseline hyperparameters/tuning not reported in the text I read (same splits, normalisation and early stopping as the LoRA model). Same test sets are used for pretrained and LoRA within each configuration. Only one dataset and one TSFM backbone; Time-MoE and Chronos pretraining corpora not documented as including UrbanEV."
+ },
+ {
+  "ref": 33,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 1,
+  "tsfm_list": [
+   "Chronos (T5-based, zero-shot; LoRA fine-tuned variant)"
+  ],
+  "n_baseline": 9,
+  "baseline_list": [
+   "SNM (seasonal naive)",
+   "CSBA (Croston-SBA)",
+   "NPTS",
+   "AutoETS",
+   "AutoARIMA",
+   "TFT",
+   "DeepAR",
+   "PatchTST",
+   "TimeLLM (LLM reprogramming, trained per dataset; not a TSFM)"
+  ],
+  "tuning": "budget",
+  "overlap": "none_documented",
+  "overlap_dataset": null,
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "Chronos (zero-shot)",
+    "best_baseline": "best of 9 per horizon and dataset (mostly TFT, AutoARIMA, PatchTST)",
+    "metric": "RMSE (also MAE, MAPE, CRPS, QS)",
+    "tsfm_value": null,
+    "baseline_value": null,
+    "error_ratio": 0.776,
+    "verdict": "W"
+   },
+   "ZS-cov": {
+    "best_tsfm": "Chronos with NWP covariates (method of Sec. 3.6)",
+    "best_baseline": "TFT with NWP (data-scarce, UT Austin)",
+    "metric": "RMSE",
+    "tsfm_value": null,
+    "baseline_value": null,
+    "error_ratio": 0.697,
+    "verdict": "W"
+   },
+   "FT": {
+    "best_tsfm": "Chronos + LoRA (few-shot, 15 days)",
+    "best_baseline": "best of 9 per horizon (data-scarce UT Austin)",
+    "metric": "RMSE",
+    "tsfm_value": null,
+    "baseline_value": null,
+    "error_ratio": 0.7,
+    "verdict": "W"
+   }
+  },
+  "same_conditions": "yes",
+  "notes": "Journal version of arXiv 2411.11350 (full text read from arXiv PDF). ZS-uni ratio is the geometric mean over 5 forecast horizons (1,6,12,24,48 h) of RMSE ratio Chronos / best baseline, then geometric mean over 5 datasets: UT Austin data-rich 0.870, UT Austin data-scarce 0.738, Midea 0.733, Nongfu 0.822, competition-1 0.734, competition-2 0.730 (data-rich UT used in the 5-dataset mean); Chronos RMSE is below the best baseline in all 25 dataset-horizon cells of the five-dataset comparison (max ratio 0.957). Baselines tuned by Bayesian optimisation (lookback and hyperparameters, validation only). Chronos has no model-size statement. Zero-shot Chronos results are identical in the data-rich and data-scarce tables. FT regime: Table V compares Chronos with and without LoRA fine-tuning in the data-scarce scenario (the extracted row labels were garbled, I took the lower-RMSE row as fine-tuned, matching the text); same dataset, horizons, test period, metric and lookback, so same_conditions=yes. FT ratio 0.700 is vs best baselines trained on the same 15 days. ZS-cov (Table IV, NWP covariates) is uncertain: Chronos-T5 does not natively take covariates and Sec. 3.6 describes tokenising covariates, so it is unclear whether weights were updated; treat as unverified. TimeLLM counted as a baseline (n_baseline 8 if excluded). Pretraining overlap: UT Austin campus buildings, Midea, Nongfu and two math-competition datasets are not in the documented Chronos corpus (authors state they were not used for pretraining)."
+ },
+ {
+  "ref": 39,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 3,
+  "tsfm_list": [
+   "MOMENT-1-large",
+   "Chronos-2",
+   "Moirai-1.1-R-small"
+  ],
+  "n_baseline": 7,
+  "baseline_list": [
+   "Linear regression",
+   "Random forest",
+   "LightGBM",
+   "LSTM",
+   "Seasonal naive",
+   "SARIMA",
+   "ARIMA"
+  ],
+  "tuning": "not_reported",
+  "overlap": "documented",
+  "overlap_dataset": "ASHRAE GEPIII (derived from the BDG-2 sites; BDG-2 is in LOTSA for Moirai) - indirect, building-level match not verified",
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "Chronos-2 zero-shot",
+    "best_baseline": "Linear regression",
+    "metric": "NRMSE (median over 50 buildings)",
+    "tsfm_value": 10.573,
+    "baseline_value": 12.17,
+    "error_ratio": 0.869,
+    "verdict": "W"
+   },
+   "FT": {
+    "best_tsfm": "Chronos-2 + head tuning (linear probe)",
+    "best_baseline": "Linear regression",
+    "metric": "NRMSE (median over 50 buildings)",
+    "tsfm_value": 10.355,
+    "baseline_value": 12.17,
+    "error_ratio": 0.851,
+    "verdict": "W"
+   }
+  },
+  "same_conditions": "yes",
+  "notes": "ACM FMSust 2026 short paper, full text read (Tables 1-2). 50 ASHRAE GEPIII commercial buildings, hourly, 168 h context, 24 h horizon, rolling non-overlapping windows, chronological 50/25/25 split, median across buildings. Zero-shot vs adapted results use identical data, horizon, context and metric. Chronos-2 zero-shot 10.573; Moirai ZS 38.869 and MOMENT ZS 32.275 are far worse. sMAPE agrees (Chronos-2 ZS 7.144 vs LR 8.53; best adapted 6.924 for the authors' sparse-MoE). The authors' own MoE adapter is not the best by NRMSE for Chronos-2 (head tuning is), and MOMENT+MoE 12.87 and Moirai full FT 14.32 do not beat linear regression 12.17. Baselines (Table 2) have no tuning description, so not_reported. Overlap: the paper's dataset is GEPIII/ASHRAE; BDG-2 subsets are documented in Moirai's LOTSA and BuildingsBench, but whether the 50 chosen buildings coincide with LOTSA buildings was not checked."
+ },
+ {
+  "ref": 45,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 4,
+  "tsfm_list": [
+   "Chronos (46M)",
+   "Lag-Llama (2.45M)",
+   "Moirai (14M)",
+   "TimesFM (200M)"
+  ],
+  "n_baseline": 11,
+  "baseline_list": [
+   "Persistence Ensemble",
+   "Previous Day Persistence",
+   "Previous Week Persistence",
+   "Linear regression",
+   "DLinear",
+   "RNN (Gaussian)",
+   "LightGBM",
+   "Transformer-L trained from scratch (Tokens/Gaussian)",
+   "Vanilla Transformer",
+   "PatchTST",
+   "TFT"
+  ],
+  "tuning": "not_reported",
+  "overlap": "documented",
+  "overlap_dataset": "BuildingsBench real-building test set (BDG-2, Low Carbon London, SMART, IDEAL, Sceaux, Borealis) - in LOTSA (Moirai) and, for LCL/London Smart Meters, in Chronos Benchmark I",
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "Chronos (commercial); TimesFM (residential)",
+    "best_baseline": "LightGBM 16.02 (commercial); Persistence Ensemble 78.54 (residential)",
+    "metric": "median NRMSE, 24 h ahead, 168 h context",
+    "tsfm_value": null,
+    "baseline_value": null,
+    "error_ratio": 0.966,
+    "verdict": "M"
+   }
+  },
+  "same_conditions": "na",
+  "notes": "Poster abstract (4 pages), full text and Table 1 read. Commercial: Chronos 13.56 vs best non-pretrained baseline LightGBM 16.02 (ratio 0.846, W; Previous Day Persistence 16.54, Persistence Ensemble 16.80). Residential: TimesFM 86.54 vs Persistence Ensemble 78.54 (ratio 1.102, L; LightGBM 80.07). Error ratio 0.966 is the geometric mean of the two and verdict M because the sign splits across building types. Baseline numbers are copied from BuildingsBench (Emami et al.), not re-run, and no tuning is described, so not_reported. The BuildingsBench Transformer-L pretrained on Buildings-900K (13.03 commercial, 79.43 residential not fine-tuned; 12.96 and 77.20 fine-tuned) was counted as a pretrained model by the authors and excluded here from both the TSFM and baseline sets; if it were treated as an energy-domain TSFM, it would beat Chronos on both subsets. Lag-Llama and Moirai are far worse than Chronos in commercial (28.97, 25.0); TimesFM 20.01. Single fixed setting: context 168 h, horizon 24 h; context/horizon sweep only for Chronos."
+ },
+ {
+  "ref": 51,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 5,
+  "tsfm_list": [
+   "TimeGPT",
+   "TimesFM",
+   "MOIRAI",
+   "Chronos",
+   "Timer-XL"
+  ],
+  "n_baseline": 25,
+  "baseline_list": [
+   "KNN regression",
+   "LightGBM",
+   "AutoARIMA",
+   "Naive Drift",
+   "Naive MA",
+   "NHITS",
+   "N-BEATS",
+   "TiDE",
+   "NLinear",
+   "DeepNPTS",
+   "DeepFactor",
+   "DeepAR",
+   "Mamba",
+   "TFT",
+   "MQ-RNN",
+   "TCN",
+   "BiTCN",
+   "TimesNet",
+   "WaveNet",
+   "MQ-CNN",
+   "Informer",
+   "PatchTST",
+   "iTransformer",
+   "Vanilla Transformer",
+   "TimeXer"
+  ],
+  "tuning": "fixed",
+  "overlap": "documented",
+  "overlap_dataset": "Low Carbon London (LCL 33) - in LOTSA (Moirai) and Chronos Benchmark I (London Smart Meters)",
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "Chronos (load tasks, mean MAE 0.0457); Timer-XL is best across all tasks per the paper",
+    "best_baseline": "TCN (load tasks, mean MAE 0.0450); the paper names LightGBM best among trained models across all tasks",
+    "metric": "MAE (normalised), mean over 5 load series x 4 sampling rates",
+    "tsfm_value": 0.0457,
+    "baseline_value": 0.045,
+    "error_ratio": 1.016,
+    "verdict": "T"
+   }
+  },
+  "same_conditions": "na",
+  "notes": "Full text and appendix Tables A.4-A.9 read. I recomputed on the five household load series only (SFH 19, LCL 33, ZHC 8, 9, 43; PV and BESS tasks excluded because the review is about load): ratio of mean MAE 1.016 (geometric mean of 20 cell ratios 1.024), per sampling rate 1.041, 0.977, 1.029, 1.013; per series 1.00 (SFH19), 1.03 (LCL33, Moirai best TSFM), 1.02, 1.01, 1.02 (Timer-XL on ZHC43). Best baseline varies (TCN, NHITS, DeepAR, PatchTST), so the TSFM ties with the best neural baseline on load; LightGBM mean MAE on the load cells is 0.0495 (ratio Chronos/LightGBM 0.924). Baselines run at default configurations, 100 epochs, no hyperparameter search ('fixed'); DL models averaged over 10 seeds, TSFMs single deterministic run. TSFMs are zero-shot only, one test window of 2-4 days per series, 5 selected customers, so evidence is thin. Overlap: LCL 33 is documented in the pretraining of Moirai and Chronos; other datasets (WPuQ, Zonnedael) not documented. No covariates used."
+ },
+ {
+  "ref": 57,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 5,
+  "tsfm_list": [
+   "MOIRAI (1.0-R-large; zero-shot and fine-tuned)",
+   "MOMENT-1-large",
+   "TinyTimeMixer TTM-R2",
+   "ChronosX (Chronos-T5-small base)",
+   "Chronos-2 (zero-shot only)"
+  ],
+  "n_baseline": 1,
+  "baseline_list": [
+   "RevIN-LSTM"
+  ],
+  "tuning": "fixed",
+  "overlap": "none_documented",
+  "overlap_dataset": null,
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "Chronos-2 zero-shot, target only",
+    "best_baseline": "RevIN-LSTM, target only",
+    "metric": "MAPE (%), geometric mean of ratios over 4 datasets x 7 horizons",
+    "tsfm_value": null,
+    "baseline_value": null,
+    "error_ratio": 0.771,
+    "verdict": "W"
+   },
+   "ZS-cov": {
+    "best_tsfm": "Chronos-2 zero-shot with all features",
+    "best_baseline": "RevIN-LSTM with all features",
+    "metric": "MAPE (%), geometric mean over 28 cells",
+    "tsfm_value": null,
+    "baseline_value": null,
+    "error_ratio": 0.76,
+    "verdict": "W"
+   },
+   "FT": {
+    "best_tsfm": "best fine-tuned of TTM / MOMENT / MOIRAI / ChronosX per cell",
+    "best_baseline": "best RevIN-LSTM configuration per cell",
+    "metric": "MAPE (%), geometric mean over 28 cells",
+    "tsfm_value": null,
+    "baseline_value": null,
+    "error_ratio": 0.902,
+    "verdict": "W"
+   }
+  },
+  "same_conditions": "yes",
+  "notes": "Full text read; I recomputed from Tables 2-3 (hourly and daily MAPE; Singapore and Australia ACT; horizons 1-336 h or 1-365 d; 28 dataset-horizon cells). ZS-uni uses config-matched target-only Chronos-2 vs target-only LSTM: 0.771 overall (24 of 28 cells below 1); by dataset Singapore-hourly 1.090 (LSTM better up to 48 h), Australia-hourly 0.601, Singapore-daily 0.747, Australia-daily 0.724. Against the best LSTM configuration the ratio is 0.849. ZS-cov: Chronos-2 with all features vs LSTM with all features 0.760 (27 of 28 cells); using best feature set for each side 0.796, and Singapore-hourly 1.03. Covariates change Chronos-2 error by only about 3% or less at hourly horizons (up to 26% worse at long daily horizons in Singapore), so its win comes mostly from being a stronger univariate forecaster. FT: Chronos-2 was not fine-tuned; the best fine-tuned TSFM (usually TTM) vs best LSTM config gives 0.902 (19 of 28 cells), Singapore-hourly 1.124. Moirai zero-shot is mostly worse than the LSTM in the Singapore cells (per Tables 2-3). The authors' own headline is that the LSTM frequently beats all foundation models in Singapore at short horizons. Single LSTM baseline with fixed configuration (Adam 1e-3, 100 epochs, patience 10, batch 16); no search, so 'fixed'. Context 512, 60/20/20 split; identical across ZS and FT. Overlap: Singapore EMA demand and AEMO ACT 2015-2023 are not named in LOTSA/Chronos; note Monash Australian Electricity Demand (AEMO, 2002-2015, in LOTSA and Chronos Benchmark II) is a related source but a different period and regions, so I list none_documented. ChronosX target-only entry beyond horizon 64 (hourly) is missing."
+ }
+]

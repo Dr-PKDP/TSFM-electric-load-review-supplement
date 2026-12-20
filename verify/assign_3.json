@@ -1,0 +1,38 @@
+[
+ {
+  "ref": 7,
+  "citation": "T. Bartz\u2013Beielstein et al., \u201cShort-term load forecasting under EU-AI Act Requirements in Safety-Critical Environments: Results from a 41-day live challenge on the aggregated German transmission-grid load,\u201d arXiv:2608.05018, 2026."
+ },
+ {
+  "ref": 19,
+  "citation": "M. Hertel et al., \u201cExplainable Load Forecasting with Covariate-Informed Time Series Foundation Models,\u201d Proc. ACM Int. Conf. Future Energy Syst. (e-Energy), 2026, doi: 10.1145/3744255.3811724."
+ },
+ {
+  "ref": 25,
+  "citation": "B. Kaas et al., \u201cProbabilistic Low-Voltage Peak Load Forecasting with Time Series Foundation Models Evaluated on Application-Oriented Metrics,\u201d arXiv:2607.01966, 2026."
+ },
+ {
+  "ref": 31,
+  "citation": "O. B. Mulayim et al., \u201cCan Time-Series Foundation Models Perform Building Energy Management Tasks?,\u201d arXiv:2506.11250, 2025."
+ },
+ {
+  "ref": 37,
+  "citation": "S. K. W. Tan, \u201cEnergy demand forecasting using machine learning,\u201d Report, Nanyang Technol. Univ., 2026, https://openalex.org/W7154927487. \u2020"
+ },
+ {
+  "ref": 43,
+  "citation": "K. Singh and A. Tewari, \u201cStacking a BiLSTM-Attention Network With a Pretrained Time-Series Foundation Model and Gradient-Boosted Residual Correction for Short-Term Electricity Load Forecasting: A Comparative Evaluation on the Tetouan City Dataset,\u201d Cureus J. Comput. Sci., 2026, doi: 10.7759/s44389-026-00383-6."
+ },
+ {
+  "ref": 49,
+  "citation": "A. Kreusel et al., \u201cCovariates Are the Key to Accurate Probabilistic Building Energy Forecasting with Time Series Foundation Models,\u201d Proc. ACM Sustain. Week, 2026, doi: 10.1145/3765611.3815507."
+ },
+ {
+  "ref": 55,
+  "citation": "N. Vinod, \u201cThe Decomposition Penalty: Quantifying the Impact of Classical Pre-processing on Time-Series Foundation Models in Load Forecasting,\u201d Zenodo, 2026, doi: 10.5281/zenodo.18828153. \u2020"
+ },
+ {
+  "ref": 61,
+  "citation": "W. Liao et al., \u201cTimeGPT in load forecasting: A large time series model perspective,\u201d Appl. Energy, Art. no. 124973, 2024, doi: 10.1016/j.apenergy.2024.124973."
+ }
+]

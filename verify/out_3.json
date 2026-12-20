@@ -1,0 +1,160 @@
+[
+ {
+  "ref": 7,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 1,
+  "tsfm_list": ["Chronos-2 (120M, zero-shot univariate; leaderboard entry 'chronos')"],
+  "n_baseline": 19,
+  "baseline_list": ["spotoptim lgbm", "optuna lgbm", "spotoptim xgb", "spotoptim catboost", "spotoptim causal", "11 student-team forecasters (mostly LightGBM pipelines; best = Hot Rod, direct LightGBM ensemble with calendar/weather covariates)", "seasonal naive 168h", "seasonal naive 24h", "ENTSO-E official day-ahead forecast (operational benchmark, not fitted by authors)"],
+  "tuning": "budget",
+  "overlap": "none_documented",
+  "overlap_dataset": "ENTSO-E aggregated German (DE) transmission-grid total load; not listed in pretraining_overlap.md for Chronos-2",
+  "regimes": {
+   "ZS-uni": {"best_tsfm": "Chronos-2 (zero-shot, univariate, 180-day context)", "best_baseline": "Hot Rod (locally trained LightGBM ensemble, student team)", "metric": "MAE (MW), day-ahead 24 h, mean over matched 35 live days", "tsfm_value": 1250.4, "baseline_value": 1217.1, "error_ratio": 1.027, "verdict": "L"}
+  },
+  "same_conditions": "na",
+  "notes": "41-day live challenge (10 Jun-20 Jul 2026), single zone, summer only. Table 5 (unmatched coverage): chronos 1345.8 MW (39 days) vs Hot Rod 1227.8 (41 days), ratio 1.096. Matched 35-day figures used above: chronos 1250.4 (Table 6) vs Hot Rod 1217.1 (Sec 6.2). Hot Rod gap vs spotoptim lgbm not significant (p=0.13); no Chronos vs Hot Rod paired test given. Against the organiser reference baselines Chronos-2 is a tie: optuna lgbm 1361.1 vs chronos 1345.8 on 39 shared days, ratio 0.989 (p=0.90); vs spotoptim lgbm on 35 days 1250.4 vs 1369.1, ratio 0.913 (W, p=0.24). The verdict is therefore sensitive to which baseline is called best and is borderline (1.027). BABL2L (in-context, no weight updates, described as 'pretrained in-context' in Sec 6.6 but 'small locally trained model' in the Introduction; architecture not identified in the text read) beat Chronos-2 nominally (1156.0 vs 1283.1 on 26 days, p=0.22); I did not count it as a TSFM. If it were counted, best TSFM would be BABL2L and verdict W against Hot Rod only on partial coverage (1137-1156 MW vs 1227.8). Metric MAE is the official ranking metric. arXiv v4 read (27 Nov 2026). Baseline tuning: spotoptim/Optuna surrogate/TPE search with time-series CV, daily retuning; large trial budget t100/i40 reported for one team."
+ },
+ {
+  "ref": 19,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 1,
+  "tsfm_list": ["Chronos-2 (120M)"],
+  "n_baseline": 2,
+  "baseline_list": ["same-day-type naive (workday/Saturday/Sunday-holiday)", "encoder-decoder Transformer trained from scratch (two variants: 1 year and 8.75 years of training data)"],
+  "tuning": "fixed",
+  "overlap": "none_documented",
+  "overlap_dataset": "Operational TSO load, Baden-Wuerttemberg (2015-2025) with ERA5 weather; not in pretraining_overlap.md. Authors note ERA5 weather covariates are reanalysis, not forecasts",
+  "regimes": {
+   "ZS-uni": {"best_tsfm": "Chronos-2 (univariate, zero-shot)", "best_baseline": "Transformer trained on 8.75 years", "metric": "MAE (MW), 24 h horizon, forecast at every hour of the test year", "tsfm_value": 214.0, "baseline_value": 150.2, "error_ratio": 1.425, "verdict": "L"},
+   "ZS-cov": {"best_tsfm": "Chronos-2 (zero-shot, holiday + temperature + irradiance covariates)", "best_baseline": "Transformer trained on 8.75 years", "metric": "MAE (MW), 24 h horizon", "tsfm_value": 156.2, "baseline_value": 150.2, "error_ratio": 1.040, "verdict": "L"}
+  },
+  "same_conditions": "yes",
+  "notes": "Read arXiv 2604.28149v1 (same title and author list as the e-Energy 2026 citation; the published version was not separately checked). TabPFN-TS also evaluated but is not a TSFM under the task definition (MAE 238.1 univariate, 163.2 with covariates). Against the 1-year Transformer (213.4) Chronos-2 with covariates wins (ratio 0.73); the paper's own framing is that the full-data Transformer is better only by a small margin. Transformer hyperparameters fixed (2+2 layers, d=128, 4 heads, AdamW lr 1e-4, early stopping), no search reported. Chronos-2 default hyperparameters; context length varied (1 week to 8192 h) and the reported best context is used. Context-length choice was made on the test year as far as the text read shows (Appendix B.2), so the Chronos-2 numbers may be mildly optimistic. Primary comparison is MAE; RMSE and MAPE give the same ordering."
+ },
+ {
+  "ref": 25,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 2,
+  "tsfm_list": ["Chronos-Bolt (base, 200M, CatBoost covariate regressor)", "Chronos-2 (120M)"],
+  "n_baseline": 6,
+  "baseline_list": ["WeekNaive", "XGBoost (metadata only)", "XGBoost+ (lagged context, weather, calendar)", "TorchMLP", "TFT (AutoGluon)", "PatchTST (AutoGluon)"],
+  "tuning": "fixed",
+  "overlap": "none_documented",
+  "overlap_dataset": "FeederBW (200 low-voltage feeders, published after the evaluated TSFMs; authors argue no leakage)",
+  "regimes": {
+   "ZS-uni": {"best_tsfm": "Chronos-2 (no covariates)", "best_baseline": "XGBoost+ (uses weather covariates and lagged context)", "metric": "median-over-feeders MAE (kW), 4-day horizon, 15-min", "tsfm_value": 4.813, "baseline_value": 4.184, "error_ratio": 1.150, "verdict": "L"},
+   "ZS-cov": {"best_tsfm": "Chronos-2 (weather + calendar covariates)", "best_baseline": "XGBoost+", "metric": "median-over-feeders MAE (kW), 4-day horizon, 15-min", "tsfm_value": 3.839, "baseline_value": 4.184, "error_ratio": 0.918, "verdict": "W"}
+  },
+  "same_conditions": "yes",
+  "notes": "Net load of 200 LV feeders (consumption and PV feed-in), probabilistic study. Pinball loss (0.05/0.95 combined) for ZS-cov: Chronos-2 0.5545 vs XGBoost+ 0.6219 in Table 3 (text says 0.6268), ratio 0.892, W. Univariate Chronos-2 pinball 0.6193 vs 0.6219 (ratio 0.996, T). TabPFN-TS excluded from TSFM count (not a TSFM under the task definition; it is second-best on MAE with 4.137). Baselines use covariates in all cases except WeekNaive, so the ZS-uni comparison is TSFM without covariates against baselines with covariates. Baselines trained on one year (Apr 2023-Mar 2024) of feeders 1-160, test year Apr 2024-Mar 2025; hyperparameters given in Table 6, not searched (all other settings default). XGBoost+ has a shorter context (384 steps) than the neural models. Median over 200 feeders. No fine-tuning (explicitly not used)."
+ },
+ {
+  "ref": 31,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 6,
+  "tsfm_list": ["MOMENT", "Chronos", "TimeGPT", "Lag-Llama", "TimesFM", "Uni2TS (Moirai)"],
+  "n_baseline": 3,
+  "baseline_list": ["AutoARIMA", "Seasonal ARIMA", "BestFit (5th-order polynomial curve fit)"],
+  "tuning": "fixed",
+  "overlap": "documented",
+  "overlap_dataset": "UCI Electricity Load Diagrams (370 Portuguese clients): in Chronos Benchmark I, TimesFM pretraining and (per the authors) MOMENT and Lag-Llama; excluded from LOTSA so not seen by Uni2TS",
+  "regimes": {
+   "ZS-uni": {"best_tsfm": "per-row best of 6 TSFMs (Chronos on UCI; TimesFM on Smart*)", "best_baseline": "per-row best of AutoARIMA / S-ARIMA / BestFit", "metric": "RMSE (W), geometric mean of per-row ratios over 14 context/horizon rows (UCI 7, Smart* 7)", "tsfm_value": null, "baseline_value": null, "error_ratio": 0.693, "verdict": "W"}
+  },
+  "same_conditions": "na",
+  "notes": "Only the univariate electricity experiments (UCI, Smart*) are coded; ecobee indoor temperature, the covariate experiment (thermal modelling), and classification are not electric load. Ratios computed by me from Table 3. UCI geometric mean 0.486 (7 of 7 rows W) but Chronos, TimesFM and MOMENT saw UCI in pretraining, so this is contaminated. Smart* (unseen) geometric mean 0.988, T (best TSFM TimesFM; Uni2TS overflowed). The honest clean-data result is therefore a tie; the paper itself concludes TSFMs are only superior on previously seen data. Baselines use test-time fitting on the context window only; AutoARIMA selects order automatically, S-ARIMA and BestFit orders fixed. Primary and only metric: RMSE (DTW and PRR used only for ranking diagnostics). Results averaged over random houses and seasons. Per-row best-of-group on both sides (selection favours the group with more members, here TSFMs, 6 vs 3)."
+ },
+ {
+  "ref": 37,
+  "access": "abstract",
+  "is_load": true,
+  "n_tsfm": 1,
+  "tsfm_list": ["Chronos (variant not stated in abstract; fine-tuned and presumably also untuned)"],
+  "n_baseline": 6,
+  "baseline_list": ["CNN", "GRU", "LSTM", "TSMixer", "TFT", "EMC operational benchmark (Singapore market operator forecast)"],
+  "tuning": "not_reported",
+  "overlap": "none_documented",
+  "overlap_dataset": null,
+  "regimes": {
+   "FT": {"best_tsfm": "fine-tuned Chronos (test MAPE 0.487%)", "best_baseline": "best supervised model and EMC operational benchmark (values not in abstract)", "metric": "MAPE (%)", "tsfm_value": 0.487, "baseline_value": null, "error_ratio": null, "verdict": "W"}
+  },
+  "same_conditions": "unclear",
+  "notes": "Final-year project report (NTU, bachelor's); full text is access-restricted ('main.pdf' restricted on DR-NTU), so only the abstract was read. Abstract states fine-tuned Chronos has the lowest test MAPE (0.487%) and beats the EMC benchmark and all supervised models; no baseline numbers, ratio or magnitude available, so the W verdict rests on the abstract's wording alone. 'Chronos maintains strong accuracy even without covariates' is stated without a zero-shot vs baseline number, so no ZS regime is coded. Half-hourly Singapore load, five years, weather and calendar covariates for the supervised models. The abstract mentions deeper hyperparameter optimisation as future work, which suggests limited baseline tuning; coded not_reported. Overlap not verifiable from the abstract; Singapore EMC data not listed in pretraining_overlap.md."
+ },
+ {
+  "ref": 43,
+  "access": "partial",
+  "is_load": true,
+  "n_tsfm": 1,
+  "tsfm_list": ["Chronos-Bolt-Small (zero-shot)"],
+  "n_baseline": 5,
+  "baseline_list": ["LSTM", "BiLSTM", "BiLSTM + attention", "BiLSTM-attention + LightGBM stack without Chronos (authors' ablation stage 4)", "published hybrid LSTM-XGBoost of Sadik et al. (numbers copied from the literature, not re-run)"],
+  "tuning": "fixed",
+  "overlap": "none_documented",
+  "overlap_dataset": "UCI Tetouan City power consumption (Zone 2, 10-min, 2017); not listed in pretraining_overlap.md",
+  "regimes": {
+   "ZS-uni": {"best_tsfm": "Chronos-Bolt-Small, zero-shot, 144-step raw load window, one-step-ahead", "best_baseline": "BiLSTM-attention + LightGBM stack without Chronos (strongest non-pretrained model on the same split)", "metric": "RMSE (kWh), Zone 2, one-step-ahead 10-min", "tsfm_value": 477.89, "baseline_value": 955.93, "error_ratio": 0.500, "verdict": "W"}
+  },
+  "same_conditions": "na",
+  "notes": "Read via search-index excerpts of the article text (methods, ablation table, limitations); not a complete read, hence 'partial'. Chronos-Bolt alone, 477.89 kWh RMSE, beats every non-Chronos model on the same split: plain LSTM 2824.17, BiLSTM 2712.69, BiLSTM+attention 2382.10, stack without Chronos 955.93 (ratios 0.17-0.50), and the published LSTM-XGBoost 687.21 (ratio 0.70, different split, not re-run). The authors' proposed model is a Chronos-Bolt + BiLSTM + LightGBM stack (RMSE 391.68), which is not a pure TSFM and is not coded. Deep-learning baseline scores in the ablation (RMSE of thousands of kWh) look unusually poor for this dataset (a validation-checkpointing bug was reportedly fixed), so the baselines are probably weak; the comparison is also one-step-ahead only, with Chronos given only raw load while baselines get weather, calendar and lag features. Single dataset, single chronological 80/20 split, no search budget reported for baselines (fixed architectures, early stopping)."
+ },
+ {
+  "ref": 49,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 3,
+  "tsfm_list": ["MOIRAI-1.1R-small (14M)", "Chronos-Bolt-Mini (21M; labelled 'Chronos', covariates via upstream XGBoost/linear regression on residuals)", "Chronos-2 (120M)"],
+  "n_baseline": 3,
+  "baseline_list": ["SARIMAX (ARIMA(1,1,1)(1,0,1)24, 4-week context, with covariate)", "Last Day (same day type) naive", "Linear regression (cooling-demand series only)"],
+  "tuning": "fixed",
+  "overlap": "none_documented",
+  "overlap_dataset": "Private KIT Campus North office-building load (Jan 2024-May 2025); authors state the data are not public",
+  "regimes": {
+   "ZS-uni": {"best_tsfm": "Chronos-Bolt-Mini (4-week context, no covariate)", "best_baseline": "SARIMAX (with holiday covariate, 4-week context)", "metric": "MAE (kW), 72 h horizon, rolling stride 1, building electrical load", "tsfm_value": 1.15, "baseline_value": 1.38, "error_ratio": 0.833, "verdict": "W"},
+   "ZS-cov": {"best_tsfm": "Chronos-Bolt-Mini (4-week context, holiday covariate via XGBoost regression fitted on training year)", "best_baseline": "SARIMAX", "metric": "MAE (kW), 72 h horizon", "tsfm_value": 1.05, "baseline_value": 1.38, "error_ratio": 0.761, "verdict": "W"},
+   "FT": {"best_tsfm": "Chronos-Bolt-Mini fine-tuned (4-week context, covariate)", "best_baseline": "SARIMAX", "metric": "MAE (kW), 72 h horizon", "tsfm_value": 1.03, "baseline_value": 1.38, "error_ratio": 0.746, "verdict": "W"}
+  },
+  "same_conditions": "yes",
+  "notes": "Only the Building Load (electrical) series is coded. The second series, server-room AC electrical demand (MAE in W), is not building load in the usual sense; there Chronos-2 zero-shot with covariate (95.22 W) vs SARIMAX 127.00 W gives ratio 0.75, and fine-tuning hurts. Chronos-2 native covariates: ZS-cov MAE 1.09 (ratio 0.79 vs SARIMAX), ZS-uni 1.17 (0.85). Chronos 'covariate' variants are not pure zero-shot because an XGBoost regressor is fitted on the 2024 training year; I coded them ZS-cov following the paper. Best configurations were picked on the test set (tables are test-set results), so TSFM numbers are optimistic. Metric: MAE and CRPS; MAE used. Baseline hyperparameters fixed (SARIMAX orders fixed, MLE fit), no search. SARIMAX gets the same 4-week context as the best TSFM runs, and is only marginally better than Last Day (1.42). ZS and FT share dataset, horizon, origins, test period, metric, context (1 or 4 weeks). Test period Apr-May 2025, one building."
+ },
+ {
+  "ref": 55,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 1,
+  "tsfm_list": ["Chronos-T5-small (46M)"],
+  "n_baseline": 3,
+  "baseline_list": ["Seasonal naive", "AutoETS", "XGBoost (autoregressive, lags t-1..t-24 and t-168, multi-output for 48 h)"],
+  "tuning": "not_reported",
+  "overlap": "none_documented",
+  "overlap_dataset": "PJM East hourly load (2015-2018); not listed in pretraining_overlap.md",
+  "regimes": {
+   "ZS-uni": {"best_tsfm": "Chronos-T5-small (raw, zero-shot, 336 h context)", "best_baseline": "XGBoost autoregressive", "metric": "MAPE (%) over 107 rolling 48 h windows (MAE ratio 3006.2/2485.9 = 1.209)", "tsfm_value": 9.25, "baseline_value": 7.68, "error_ratio": 1.204, "verdict": "L"},
+   "FT": {"best_tsfm": "STL + day-of-week + Chronos-T5-small + LoRA (rank 16)", "best_baseline": "XGBoost autoregressive", "metric": "MAPE (%)", "tsfm_value": 13.15, "baseline_value": 7.68, "error_ratio": 1.712, "verdict": "L"}
+  },
+  "same_conditions": "no",
+  "notes": "Short preprint (read in full via the Zenodo page text). The paper is about a decomposition ablation, and its LoRA arm is applied on the STL-decomposed residual pipeline only, not on raw input, so the FT row is not a like-for-like adaptation of the raw zero-shot model (the pipeline differs: STL + DoW preprocessing); coded same_conditions 'no'. Plain fine-tuned Chronos on raw load is not reported. XGBoost hyperparameters, train-window use and tuning are not given in the text I read, so tuning is not_reported. Single series, single test year (2018), 48 h horizon, MAPE primary metric; the baseline gets 3 years of training data (2015-2017). Chronos-T5-small is an older, small Chronos variant; no larger or Bolt/Chronos-2 model tested. Seasonal naive MAPE 11.11, AutoETS 13.12."
+ },
+ {
+  "ref": 61,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 1,
+  "tsfm_list": ["TimeGPT (zero-shot and fine-tuned)"],
+  "n_baseline": 8,
+  "baseline_list": ["Persistence model (PM)", "Linear regression", "Regression tree", "XGBoost", "MLP", "LSTM", "PatchTST", "TimeLLM (reprogrammed text LLM, no time-series pretraining)"],
+  "tuning": "budget",
+  "overlap": "none_documented",
+  "overlap_dataset": "Private UT Austin campus buildings, Nongfu Spring and Midea (password-protected), Joho City (Malaysia), Arizona State University. TimeGPT's corpus is undisclosed and pretraining_overlap.md lists none of these",
+  "regimes": {
+   "FT": {"best_tsfm": "TimeGPT fine-tuned on 3 days of data (data-scarce Case 1)", "best_baseline": "per-cell best of PM, LR, RT, XGBoost, MLP, LSTM, PatchTST", "metric": "MAE (normalised), geometric mean of per-cell ratios over 5 datasets x 5 look-ahead times (1, 4, 6, 12, 24 h)", "tsfm_value": null, "baseline_value": null, "error_ratio": 1.162, "verdict": "M"}
+  },
+  "same_conditions": "yes",
+  "notes": "Ratios computed by me from the MAE columns of Tables III and XII-XV (Case 1, 3 training days): 11 of 25 cells W (<0.98), 13 L (>1.02). Per-dataset geometric means: UT Austin 0.986, Nongfu 0.940, Midea 1.108, Joho 1.144, ASU 1.801. TimeGPT wins at 1-4 h look-ahead and loses at 12-24 h (it is also worse on 24 h in Joho and ASU). Data-rich Case 5 (30 days): geometric mean 2.20, 0 of 25 W, so the fine-tuned TSFM loses clearly when data are not scarce (UT Austin 2.50, Nongfu 1.15, Midea 1.71, Joho 3.71, ASU 2.84). The paper's own headline is that TimeGPT wins in data-scarce cases at short horizons and loses in data-rich cases. Zero-shot TimeGPT is shown only in Fig. 5 against its own fine-tuned version (zero-shot 'poor prior to fine-tuning'), with no numeric comparison to baselines, so no ZS regime coded; the zero-shot vs fine-tuned comparison uses the same dataset, cases, horizons and metrics, hence same_conditions yes. Baseline tuning: Bayesian optimisation reported for each baseline (reference [39]), but no trial budget given. Univariate forecasts; metrics (MAE, RMSE, MAPE) on normalised load, averaged over 30 runs. Three months of data per dataset because of API token limits. TimeLLM counted among baselines (language-model backbone without time-series pretraining) but never best. Read arXiv 2404.04885v2 (journal version Appl. Energy 2024 not separately checked)."
+ }
+]

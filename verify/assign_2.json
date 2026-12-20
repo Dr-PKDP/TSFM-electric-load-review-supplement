@@ -1,0 +1,38 @@
+[
+ {
+  "ref": 6,
+  "citation": "M. Hertel et al., \u201cA Benchmark for Electrical Load Forecasting Across Grid Levels: Time-Series Transformers Outperform Established Methods,\u201d arXiv:2607.15705, 2026."
+ },
+ {
+  "ref": 18,
+  "citation": "A. M. Kniazev et al., \u201cA Comparative Study of Machine Learning, Deep Learning, and Foundation Models for Short-Term Electricity Load Forecasting,\u201d Proc. Int. Russian Autom. Conf. (RusAutoCon), pp. 1090\u20131097, 2026, doi: 10.1109/rusautocon69876.2026.11707369."
+ },
+ {
+  "ref": 24,
+  "citation": "ChandraMohan K., \u201cHow Seasonal Reference Choice Changes the Apparent Gains of Chronos Models in Electricity Load Forecasting,\u201d arXiv:2611.29653, 2026."
+ },
+ {
+  "ref": 30,
+  "citation": "T. Kaljevic et al., \u201cBenchmarking Time Series Foundation Models for Load Forecasting Under Covariate Uncertainty,\u201d arXiv:2610.07232, 2026."
+ },
+ {
+  "ref": 36,
+  "citation": "C. Calisir and S. Leszek, \u201cA comparison of open time-series foundation models for industrial manufacturing applications,\u201d Proc. Eur. Symp. Artif. Neural Netw., Comput. Intell. Mach. Learn. (ESANN), 2026, doi: 10.14428/esann/2026.es2026-310."
+ },
+ {
+  "ref": 42,
+  "citation": "A. Moran, \u201cWeather and zero-shot forecasting models: backtest results for GB electricity demand (part 1 of 2),\u201d Zenodo, 2026, doi: 10.5281/zenodo.23962004. \u2020"
+ },
+ {
+  "ref": 48,
+  "citation": "M. Meyer et al., \u201cBenchmarking Time Series Foundation Models for Short-Term Household Electricity Load Forecasting,\u201d IEEE Access, vol. 13, pp. 218141\u2013218153, 2025, doi: 10.1109/ACCESS.2025.3648056."
+ },
+ {
+  "ref": 54,
+  "citation": "Y. J. Park et al., \u201cProbabilistic Forecasting for Building Energy Systems using Time-Series Foundation Models,\u201d arXiv:2506.00630, 2025."
+ },
+ {
+  "ref": 60,
+  "citation": "Y. Hou et al., \u201cTime Series Foundation Model for Improved Transformer Load Forecasting and Overload Detection,\u201d Energies, vol. 18, Art. no. 660, 2025, doi: 10.3390/en18030660."
+ }
+]

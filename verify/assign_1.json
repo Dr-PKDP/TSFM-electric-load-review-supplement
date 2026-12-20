@@ -1,0 +1,38 @@
+[
+ {
+  "ref": 5,
+  "citation": "L. Simeone, \u201cTime Series Foundation Models for Energy Load Forecasting on Consumer Hardware: A Multi-Dimensional Zero-Shot Benchmark,\u201d arXiv:2602.10848, 2026."
+ },
+ {
+  "ref": 17,
+  "citation": "A. Vasulkar et al., \u201cMachine Learning and Time-Series Foundation Models for Day-Ahead Electricity Forecasting in a University Building,\u201d arXiv:2610.12638, 2026."
+ },
+ {
+  "ref": 23,
+  "citation": "S. Chattopadhyay et al., \u201cPeak-Aware Short-Term Load Forecasting Across Distribution Grid Aggregation Levels,\u201d arXiv:2609.18588, 2026."
+ },
+ {
+  "ref": 29,
+  "citation": "M. Roy, V. Pyltsov, and Y. Hu, \u201cIISE PG&E Energy Analytics Challenge 2025: Hourly-Binned Regression Models Beat Transformers in Load Forecasting,\u201d arXiv:2505.11390, 2025."
+ },
+ {
+  "ref": 35,
+  "citation": "M. Beichter et al., \u201cDecision-focused fine-tuning of time series foundation models for dispatchable feeder optimization,\u201d Energy AI, Art. no. 100533, 2025, doi: 10.1016/j.egyai.2025.100533."
+ },
+ {
+  "ref": 41,
+  "citation": "A. Buonanno, S. Fabozzi, M. Valenti, and G. Graditi, \u201cThe Impact of Covariates on Zero-Shot Building Energy Forecasting Using Chronos-2 Foundation Model,\u201d Electronics, Art. no. 3474, 2026, doi: 10.3390/electronics15153474."
+ },
+ {
+  "ref": 47,
+  "citation": "E. Chibout, S. Camal, and G. Kariniotakis, \u201cEvaluation of AI-based forecasting models for electricity demand at household level: focus on generative AI models,\u201d IET Conf. Proc., 2026, doi: 10.1049/icp.2026.3808."
+ },
+ {
+  "ref": 53,
+  "citation": "V. Pendyala, Y. Fu, W. Yan, and N. Virani, \u201cAssessing Covariate-Informed Grid Load Forecasting with a Time-Series Foundation Model,\u201d Proc. Int. Joint Conf. Neural Netw. (IJCNN), 2026, doi: 10.1109/ijcnn69854.2026.11728686."
+ },
+ {
+  "ref": 59,
+  "citation": "R. Liang, Y. Deng, D. Xie, F. He, and D. Wang, \u201cEnabling Time-series Foundation Model for Building Energy Forecasting via Contrastive Curriculum Learning,\u201d arXiv:2412.17285, 2024."
+ }
+]

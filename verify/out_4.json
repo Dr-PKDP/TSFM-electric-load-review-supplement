@@ -1,0 +1,247 @@
+[
+ {
+  "ref": 14,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 5,
+  "tsfm_list": ["Chronos (tiny, small)", "MOMENT", "Lag-Llama", "TimesFM (200M)", "TimeGPT"],
+  "n_baseline": 2,
+  "baseline_list": ["Gaussian Process", "Support Vector Regression"],
+  "tuning": "not_reported",
+  "overlap": "documented",
+  "overlap_dataset": "London smart meters (UK-I-30/60 and UK-A-30/60 = Smart meter data London households / Low Carbon London) is Chronos Benchmark I (London Smart Meters) and in LOTSA; Chronos is evaluated. German household (OPSD) and Dutch Liander data not documented.",
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "Chronos-small/tiny (per-dataset best TSFM; Chronos-tiny or small best on 9/12 datasets, TimeGPT/TimesFM on others)",
+    "best_baseline": "better of GP and SVR per dataset",
+    "metric": "MAE (RMSE and quantile loss also reported)",
+    "tsfm_value": null,
+    "baseline_value": null,
+    "error_ratio": 0.617,
+    "verdict": "W"
+   }
+  },
+  "same_conditions": "na",
+  "notes": "Read arXiv 2412.12834v1 (same title and authors as the PowerTech version; conference version not separately checked, tables in v1 read in full). 12 datasets (6 individual-household, 6 aggregated; 15/30/60 min; NL, GE, UK). Error ratio = geometric mean over 12 datasets of (best TSFM MAE / min(GP, SVR) MAE); the best TSFM is chosen per dataset. Fixed single TSFM Chronos-small gives 0.624, Chronos-tiny 0.619, TimeGPT 0.785, TimesFM 0.720; MOMENT 1.29 and Lag-Llama 1.23 are worse than baselines. Best TSFM beats best baseline by >2% on 12/12 datasets. TSFMs get 3 days of context and forecast the next day; GP/SVR trained on 60% and tested on 40%, so test windows may not be identical across TSFM and baseline. No covariates (authors note TSFMs cannot use weather). Baselines are classical, no tuning procedure or hyperparameter search reported."
+ },
+ {
+  "ref": 20,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 4,
+  "tsfm_list": ["Chronos (size not stated)", "MOMENT", "TimesFM-1.0-200M", "TimesFM-2.0-500M", "derived: TimesFM2.0-E (domain fine-tuned on 914 BDG2 buildings)", "own pretrained GEM (PatchTST-style encoder, not counted)", "GPT-2 based LLM adaptation (not a TSFM, not counted)"],
+  "n_baseline": 4,
+  "baseline_list": ["DLinear", "FiLM", "Koopa", "MICN"],
+  "tuning": "not_reported",
+  "overlap": "none_documented",
+  "overlap_dataset": "Test buildings are from BDG2 (100 held-out buildings). BDG-2 subsets are in LOTSA/Moirai, but Moirai is not evaluated here. No documented BDG2 overlap for Chronos, MOMENT or TimesFM in the overlap file. TimesFM2.0 and MOMENT corpora not in the file.",
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "TimesFM-1.0-200M zero-shot (best generic TSFM; TimesFM2.0-ZS 0.569/0.680/0.769, Chronos-ZS 0.365/0.463/0.510, MOMENT-ZS about 0.71)",
+    "best_baseline": "Koopa (24h) / FiLM (72h, 168h)",
+    "metric": "MAE, mean over 100 buildings, horizons 24/72/168 h",
+    "tsfm_value": 0.3778,
+    "baseline_value": 0.3351,
+    "error_ratio": 1.123,
+    "verdict": "L"
+   },
+   "FT": {
+    "best_tsfm": "TimesFM2.0-E-FT (TimesFM-2.0 first fine-tuned on 914 BDG2 buildings then fine-tuned per building)",
+    "best_baseline": "Koopa (24h) / FiLM (72h, 168h)",
+    "metric": "MAE, mean over 100 buildings, horizons 24/72/168 h",
+    "tsfm_value": 0.2984,
+    "baseline_value": 0.3351,
+    "error_ratio": 0.885,
+    "verdict": "W"
+   }
+  },
+  "same_conditions": "yes",
+  "notes": "PhD dissertation, Chapter 4 read (Tables 4.8-4.10). Baseline MAE: Koopa 0.2879 (24h), FiLM 0.3408 (72h), FiLM 0.3766 (168h). ZS-uni ratios per horizon 1.084/1.130/1.158 (GM 1.123). FT ratios (TimesFM2.0-E-FT, 0.2388/0.3031/0.3533) 0.830/0.889/0.938 (GM 0.885). Plain per-building FT TimesFM2.0-FT: MAE 0.2753 (24h) and 0.3303 (72h), ratios 0.956 and 0.969 (168h not read). Domain-adapted TimesFM2.0-E-ZS (fine-tuned on 914 BDG2 buildings from the same dataset and period, so not a clean zero-shot generic TSFM): 0.2477/0.3044/0.3651, ratios 0.860/0.893/0.970 (GM 0.903), which would be W. The authors' own GEM-ZS (pretrained on the 914 BDG2 buildings) is not a general TSFM and is excluded; its ratio is about 0.84/0.89/0.93. GPT-2-based variants (GPT-FT MAE 0.2147 at 24 h) excluded as language models without time-series pretraining. Univariate, 168 h context for all. Baselines are trained from scratch per building; this chapter reports no hyperparameter-search budget (a companion chapter says settings were manually optimized). MAPE unstable for TimesFM and Chronos; MAE used as primary."
+ },
+ {
+  "ref": 26,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 3,
+  "tsfm_list": ["MOIRAI-1.1R-small", "MOIRAI-MoE-1.0R-small", "Chronos-Bolt-Mini (21M)"],
+  "n_baseline": 2,
+  "baseline_list": ["Linear regression on outdoor temperature", "Last Day (previous-day same time)"],
+  "tuning": "fixed",
+  "overlap": "none_documented",
+  "overlap_dataset": null,
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "Chronos-Bolt-Mini ZS, no covariate, 4-week context",
+    "best_baseline": "Last Day",
+    "metric": "MAE (W), 3-day-ahead rolling forecasts",
+    "tsfm_value": 181.5,
+    "baseline_value": 207.9,
+    "error_ratio": 0.872,
+    "verdict": "W"
+   },
+   "ZS-cov": {
+    "best_tsfm": "Chronos-Bolt-Mini ZS + outdoor temperature, 4-week context",
+    "best_baseline": "Last Day (linear regression with temperature: 214.5 / 213.4)",
+    "metric": "MAE (W), 3-day-ahead rolling forecasts",
+    "tsfm_value": 98.7,
+    "baseline_value": 207.9,
+    "error_ratio": 0.474,
+    "verdict": "W"
+   },
+   "FT": {
+    "best_tsfm": "Chronos-Bolt-Mini FT + temperature, 1-week context",
+    "best_baseline": "Last Day",
+    "metric": "MAE (W), 3-day-ahead rolling forecasts",
+    "tsfm_value": 105.1,
+    "baseline_value": 207.9,
+    "error_ratio": 0.505,
+    "verdict": "W"
+   }
+  },
+  "same_conditions": "yes",
+  "notes": "KITopen workshop paper (Proc. 35. Workshop Computational Intelligence 2025), Tables 3 and 4 read. Target is the electrical energy consumption of one split-type AC unit in a server room (cooling demand proxy), Feb-May 2025, test = May 2025, so electric load of a single appliance; borderline for the load scope. Values are mean of 15-min and hourly MAE; error_ratio is the geometric mean of the two resolutions (15-min 0.907/0.482/0.520; hourly 0.839/0.467/0.491). Baseline MAE 15-min: Last Day 208.69, LinReg 214.53; hourly: 207.12 and 213.41. ZS vs FT: matched 1-week-context rows exist (Chronos cov ZS 103.0 vs FT 108.4 on 15-min), but the headline ZS rows use a 4-week context while FT is restricted to 1 week, hence 'yes' only for the matched rows. Fine-tuning did not help (FT worse than ZS for Chronos, cov and no-cov, on both resolutions). Chronos covariate handling = linear regression on temperature fitted on training data plus Chronos on residuals, so the covariate regime is not pure zero-shot. MOIRAI and MOIRAI-MoE did not beat the baselines on 15-min data (best MOIRAI 240 W vs 209 W), and beat them only on hourly with covariates/4-week context. MOIRAI-MoE ZS only (no FT script). Baselines are trivial, fixed (no search). Data private KIT building data; no overlap documented. A later 2026 extension (Chronos-2, SARIMAX) exists but is a different paper."
+ },
+ {
+  "ref": 32,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 6,
+  "tsfm_list": ["MOMENT-1-large", "Chronos-T5-large", "TimeGPT-1 (long-horizon)", "Lag-Llama", "TimesFM-1.0-200M", "Moirai-1.0-R-large (Uni2TS)"],
+  "n_baseline": 3,
+  "baseline_list": ["AutoARIMA", "Seasonal ARIMA", "BestFit (5th-degree polynomial)"],
+  "tuning": "fixed",
+  "overlap": "documented",
+  "overlap_dataset": "UCI Electricity Load Diagrams (ECL): authors state MOMENT, Chronos, Lag-Llama and TimesFM saw it in training (Chronos Benchmark I Electricity; TimesFM pretraining Electricity). Smart* (Amherst) not documented in any corpus.",
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "Chronos (UCI) and TimesFM (Smart*)",
+    "best_baseline": "AutoARIMA on Smart*; BestFit/AutoARIMA on UCI",
+    "metric": "RMSE (UCI, Smart* in W); 7 context-horizon settings per dataset",
+    "tsfm_value": null,
+    "baseline_value": null,
+    "error_ratio": 0.693,
+    "verdict": "W"
+   }
+  },
+  "same_conditions": "na",
+  "notes": "BuildSys 2024 short paper, Table 3 (RMSE) read, though table text is partly garbled in extraction (rows were reconstructed by column order AutoARIMA, S-ARIMA, BestFit, MOMENT, Chronos, TimeGPT, LagLlama, TimesFM, Uni2TS). Electricity datasets: UCI (370 clients, 30 sampled, 15-min) and Smart* (114 homes, 30 sampled). The third dataset (ecobee indoor temperature) is not load and is excluded. Geometric mean of best-TSFM/best-baseline RMSE over 14 settings = 0.693: UCI (seen by 4 TSFMs) 0.486, W in 7/7; Smart* (unseen) 0.988 (TimesFM vs AutoARIMA; 0/7 settings outside +/-2%, so T). Restricted to the two TSFMs that had not seen UCI (TimeGPT, Uni2TS) the UCI ratio is 0.845 (mixed, 4 W, 3 L). The authors conclude the gain on unseen electricity data is marginal. Verdict W is driven by the contaminated UCI set; a clean-data verdict is T. Statistical models are fitted on the context window only (not on a training history), and orders are chosen automatically (AutoARIMA) or fixed; no tuning budget reported."
+ },
+ {
+  "ref": 38,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 7,
+  "tsfm_list": ["Moirai", "Lag-Llama", "TimesFM", "MOMENT", "TTM", "Transformer-L (G) (BuildingsBench, pretrained on Buildings-900K)", "Energy-TTM (authors' own domain-pretrained TTM)"],
+  "n_baseline": 6,
+  "baseline_list": ["Naive (training mean)", "Auto-ARIMA", "Linear Regression", "LightGBM", "PatchTST", "Temporal Fusion Transformer"],
+  "tuning": "not_reported",
+  "overlap": "documented",
+  "overlap_dataset": "BDG-2 (78 buildings in the in-distribution evaluation set; BDG-2 subsets are in LOTSA, so Moirai saw them). The ID set is also drawn from datasets used in Energy-TTM's own pretraining (UKST, SAVE, GoiEner, SGSC etc.). OOD set (IPC-Commercial, NREL, CEEW etc.) not documented in any listed corpus.",
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "TTM (OOD commercial, ID commercial) and Energy-TTM (OOD and ID residential); generic-only best is TTM/TimesFM",
+    "best_baseline": "Linear Regression (OOD com), PatchTST (OOD res, ID res), LightGBM (ID com)",
+    "metric": "NRMSE, 168 h context, 24 h ahead, mean over datasets within four groups",
+    "tsfm_value": 44.67,
+    "baseline_value": 51.94,
+    "error_ratio": 0.851,
+    "verdict": "W"
+   },
+   "FT": {
+    "best_tsfm": "Moirai fine-tuned (best in all four groups; Lag-Llama and MOMENT FT also reported)",
+    "best_baseline": "Linear Regression (OOD com), PatchTST (OOD res, ID res), LightGBM (ID com)",
+    "metric": "NRMSE, same four groups",
+    "tsfm_value": 43.63,
+    "baseline_value": 51.94,
+    "error_ratio": 0.850,
+    "verdict": "W"
+   }
+  },
+  "same_conditions": "yes",
+  "notes": "e-Energy 2026 paper, Table 3 and appendix dataset tables read. Per-group best-TSFM / best-baseline NRMSE ZS: OOD com 22.34/28.13=0.794; OOD res 60.61/72.64=0.834 (generic only TimesFM 68.75 gives 0.946); ID com 30.90/35.26=0.876; ID res 64.82/71.73=0.904 (generic only TimesFM 66.98 gives 0.934). GM including Energy-TTM 0.851; excluding Energy-TTM (the authors' contribution, but it is a TSFM) 0.885. FT: Moirai-FT 27.84/62.28/27.24/57.18 vs the same baselines, ratios 0.990/0.857/0.773/0.797, GM 0.850; Table 3 as extracted lists FT rows only for Moirai, Lag-Llama and MOMENT (possible rows for TTM or Energy-TTM FT not seen). Fine-tuning here uses a fixed share (about 50%) of each building's samples; the baselines are trained on the same adaptation data. Several TSFMs lose to baselines in ZS (Moirai, Lag-Llama, MOMENT worse than LR/LightGBM on commercial). Metric values are NRMSE in percent, averaged over datasets within each group. Baseline hyperparameters or search not described in the main text (appendix not exhaustively read). Overlap flag is for the ID set; the OOD set alone would be none_documented. Building-level hourly smart-meter load, so load applies."
+ },
+ {
+  "ref": 44,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 4,
+  "tsfm_list": ["MOIRAI 1.0 Small", "MOIRAI 1.0 Base", "MOIRAI 1.0 Large", "Chronos-2 (120M)"],
+  "n_baseline": 2,
+  "baseline_list": ["Weekly seasonal naive", "XGBoost (lags 1, 24, 168, 336 h plus temperature, recursive)"],
+  "tuning": "not_reported",
+  "overlap": "documented",
+  "overlap_dataset": "Building Data Genome 2 (BDG2): used for the building-level ID series and the OOD BDS1-BDS5 buildings; BDG2 subsets are in LOTSA (MOIRAI), as the authors state. Worldwide Electricity Load Dataset and Tetouan not documented. Chronos-2 overlap not established.",
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "Chronos-2 pretrained (MOIRAI Large pretrained is weaker)",
+    "best_baseline": "Seasonal Naive or XGBoost, whichever is lower per series",
+    "metric": "NMAE (MAE / series max), OOD table of 8 series, 96 h horizon, 2048 h context",
+    "tsfm_value": 0.0636,
+    "baseline_value": 0.0885,
+    "error_ratio": 0.714,
+    "verdict": "W"
+   },
+   "FT": {
+    "best_tsfm": "Chronos-2 LoRA (lowest NMAE over ranks 16-128 per series, retrospective; full FT GM 0.577)",
+    "best_baseline": "Seasonal Naive or XGBoost, whichever is lower per series",
+    "metric": "NMAE, same OOD table",
+    "tsfm_value": 0.0504,
+    "baseline_value": 0.0885,
+    "error_ratio": 0.570,
+    "verdict": "W"
+   }
+  },
+  "same_conditions": "yes",
+  "notes": "arXiv 2610.28200v2 read in full including Table I. Numeric per-series results with baselines are only in the OOD Table I (8 series: national Ireland, regional Denmark, a local area, 5 BDG2 buildings); the ID baseline-vs-TSFM comparison is only in figures (text: every pretrained MOIRAI variant beats both baselines at all four aggregation levels; MOIRAI Large pretrained NMAE 0.0752/0.0622/0.0463/0.0383 for building/city/region/country). OOD ratios (Chronos-2 pretrained / best baseline) 0.695, 0.711, 0.683, 0.660, 0.760, 0.741, 0.665, 0.812; MOIRAI pretrained GM 0.780. Chronos-2 LoRA vs best baseline GM 0.570, but LoRA rank is selected on test error (authors flag it as retrospective), and the adapted models were adapted on ID series, then applied to OOD series without further training. In OOD, adaptation does not help every series (BDS1, BDS2 pretrained best). Temperature is a future covariate for city and building series; unclear whether pretrained inference used it, so ZS may be partly ZS-cov. Baselines fixed (no search reported; XGBoost hyperparameters not given). Single run, no seeds."
+ },
+ {
+  "ref": 50,
+  "access": "partial",
+  "is_load": true,
+  "n_tsfm": 1,
+  "tsfm_list": ["TimeGPT (Nixtla API; authors say it was 'allowed to fine-tune', details not given)"],
+  "n_baseline": 4,
+  "baseline_list": ["ARH(1) functional autoregression", "PCA+VAR(1)", "NHITS", "LSTM"],
+  "tuning": "fixed",
+  "overlap": "unknown",
+  "overlap_dataset": null,
+  "regimes": {
+   "ZS-uni": {
+    "best_tsfm": "TimeGPT",
+    "best_baseline": "PCA+VAR(1) / ARH(1)",
+    "metric": "MAE (also MSE, sMAPE), PJM five zones, day-ahead",
+    "tsfm_value": null,
+    "baseline_value": null,
+    "error_ratio": null,
+    "verdict": "M"
+   }
+  },
+  "same_conditions": "na",
+  "notes": "Master thesis text read in full, but all per-zone results are in Figures 2-4 (not available as numbers), so only values quoted in prose could be used. Quoted: DOM MAE TimeGPT 568 vs VAR 612.1 vs ARH 622.7 (ratio 0.93), DOM sMAPE 1.831% vs VAR 2.02%, PN sMAPE 1.839% vs VAR about 2.0%, RTO MSE TimeGPT 2.9482e7 vs VAR 2.2660e7 (ratio 1.30, TimeGPT worse); authors say TimeGPT is 'close to ARH/VAR, sometimes better, did not decisively beat them' and ARH/PCA+VAR 'outperform other methods on average', so M (wins on some zones/metrics, losses on others); no ratio can be computed without the figure data. Regime ambiguous: TimeGPT given full history up to each origin, 24 h-ahead; the thesis says it was 'allowed to fine-tune' but gives no setting, so ZS-uni vs FT is unclear (coded as ZS-uni). Test period 2024-07-20 to 2024-09-30 (73 days), 5 PJM zones (AP, DOM, JC, PN, RTO), univariate. NHITS used default hyperparameters (not tuned), PCA components fixed at 5. TimeGPT pretraining corpus is undisclosed, so overlap unknown."
+ },
+ {
+  "ref": 56,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 1,
+  "tsfm_list": ["Chronos-2 (fixed pretrained weights, with calendar covariates)"],
+  "n_baseline": 2,
+  "baseline_list": ["XGBoost (median regression, tuned on 2023 forecasts, refit monthly)", "Seasonal Naive"],
+  "tuning": "budget",
+  "overlap": "none_documented",
+  "overlap_dataset": null,
+  "regimes": {
+   "ZS-cov": {
+    "best_tsfm": "Chronos-2 (no fine-tuning, 12 calendar covariates)",
+    "best_baseline": "XGBoost",
+    "metric": "Update-probability Brier loss (probabilities derived from median forecast plus residual library), TEPCO Tokyo area demand, 176 days",
+    "tsfm_value": 0.0738,
+    "baseline_value": 0.0805,
+    "error_ratio": 0.917,
+    "verdict": "W"
+   }
+  },
+  "same_conditions": "na",
+  "notes": "arXiv 2612.06888 read in full. Primary forecast metrics are Brier losses for peak-update probability (Chronos-2 0.0738 vs XGBoost 0.0805, Seasonal Naive 0.105) and peak-hour timing (0.646 vs 0.729, SN 0.679, ratio 0.886); no MAE or RMSE of the demand forecast itself is reported. Chronos-2 beat XGBoost on update Brier in only 3 of 6 months and on timing in 2 of 6. Economic outcome (the paper's headline): with model-specific day-selection thresholds Chronos-2 net value 40.4% vs XGBoost 56.0% of reference (about 28% lower, a loss for the TSFM); with every-day planning Chronos-2 156% vs XGBoost 153% (about 1.8% higher, tie). So accuracy verdict W but decision-value verdict L/T under the paper's own operating rule. XGBoost tuning: 18-candidate grid (depth 3/6/9 x lr 0.03/0.10 x rounds 300/800/1500) on 2023 forecasts, then monthly refit on up to 24 months; tuning appears more careful than for the TSFM (no TSFM tuning). Single area plus one retailer, 6 months. Retailer forecast uses Chronos-2 in all configurations. Chronos-2 pretraining corpus is not documented in the overlap file; no overlap is documented for TEPCO Tokyo demand."
+ }
+]

@@ -1,0 +1,139 @@
+[
+ {
+  "ref": 16,
+  "access": "abstract",
+  "is_load": true,
+  "n_tsfm": 5,
+  "tsfm_list": ["Chronos-Bolt-small", "Chronos-Bolt-base", "Chronos-T5-small", "Chronos-T5-base", "Chronos-T5-large"],
+  "n_baseline": 3,
+  "baseline_list": ["CatBoost", "LightGBM", "Holt-Winters"],
+  "tuning": "not_reported",
+  "overlap": "none_documented",
+  "overlap_dataset": "hourly national/regional electricity load of Turkiye (not in any documented pretraining corpus)",
+  "regimes": {
+    "ZS-uni": {"best_tsfm": "Chronos-T5-large", "best_baseline": "not identified (CatBoost/LightGBM/Holt-Winters)", "metric": "not accessible (abstract says point accuracy and probabilistic metrics)", "tsfm_value": null, "baseline_value": null, "error_ratio": null, "verdict": "W"}
+  },
+  "same_conditions": "na",
+  "notes": "Only abstract plus the IEEE Xplore introduction snippet were accessible; the results section is paywalled. Verdict W is taken from the abstract statement that zero-shot Chronos beats the locally trained ML/statistical models and that T5-large has the lowest error; no numbers seen, so ratio is null. Baseline tuning details unknown. Day-ahead, hourly Turkish load."
+ },
+ {
+  "ref": 22,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 1,
+  "tsfm_list": ["Chronos-2"],
+  "n_baseline": 3,
+  "baseline_list": ["LightGBM", "XGBoost", "Persistence (168 h)"],
+  "tuning": "fixed",
+  "overlap": "unknown",
+  "overlap_dataset": "BDG2 (Fox site) - BDG-2 buildings are in LOTSA (Moirai) per overlap file, but Moirai is not evaluated; Chronos-2 pretraining corpus is not listed in the overlap file",
+  "regimes": {
+    "ZS-uni": {"best_tsfm": "Chronos-2", "best_baseline": "LightGBM", "metric": "RMSE (kWh), mean over 52 weekly rolling windows and ~300 Fox meters, averaged over the 5 history lengths (1,3,6,9,12 months)", "tsfm_value": 2418.68, "baseline_value": 3415.88, "error_ratio": 0.708, "verdict": "W"}
+  },
+  "same_conditions": "na",
+  "notes": "Full text read (ACM full-text HTML, Table 1). Chronos-2 wins at every history length (ratio 0.71 at 1M to 0.75 at 12M against LightGBM; XGBoost far worse; persistence 3489 avg). Baseline average LightGBM = mean of 3403.5, 3511.1, 3661.4, 3289.2, 3214.2. Chronos-2 run zero-shot on target history only; weather covariates are given to the tree models, not stated for Chronos-2, so coded ZS-uni. Caveat: aggregation pools electricity, chilled water and hot water meters (about 300 meters at Fox site), so not purely electric load; RMSE is in kWh pooled across meter types, dominated by large meters. LightGBM/XGBoost use fixed 2000-iteration cap with early stopping, no hyperparameter search. 7-day horizon, hourly resolution."
+ },
+ {
+  "ref": 28,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 3,
+  "tsfm_list": ["TimesFM", "Time-MoE", "TimeGPT"],
+  "n_baseline": 7,
+  "baseline_list": ["SAMFormer (trained from scratch)", "LinearRegression", "RandomForestRegressor", "ExtraTreesRegressor", "MLPRegressor", "Linear SVR", "HistGradientBoostingRegressor"],
+  "tuning": "budget",
+  "overlap": "unknown",
+  "overlap_dataset": "energy dataset is not named (described only as 'electricity consumption'), so overlap cannot be checked",
+  "regimes": {
+    "ZS-uni": {"best_tsfm": "Time-MoE (zero-shot, RMSE 0.645/0.737/0.550 at horizons 32/64/128)", "best_baseline": "SAMFormer (RMSE 0.5417/0.5404/0.5404); best classical regressor ExtraTrees/LinearRegression 0.5598/0.5456/0.5551", "metric": "RMSE (scaled units, unnamed energy dataset), geometric mean of ratios over horizons 32/64/128", "tsfm_value": null, "baseline_value": null, "error_ratio": 1.18, "verdict": "L"},
+    "FT": {"best_tsfm": "TimesFM fine-tuned (RMSE 0.579/0.562/0.8225; Time-MoE 0.806/0.623/1.089; TimeGPT 1.70/1.78/1.87)", "best_baseline": "SAMFormer (0.5417/0.5404/0.5404)", "metric": "RMSE, geometric mean of ratios over horizons 32/64/128", "tsfm_value": null, "baseline_value": null, "error_ratio": 1.19, "verdict": "L"}
+  },
+  "same_conditions": "unclear",
+  "notes": "Energy is one of four datasets (weather, finance, energy, healthcare), only energy coded. Ratios: ZS vs SAMFormer 1.19, 1.36, 1.02 (GM 1.18); vs best classical regressor 1.15, 1.35, 0.99 (GM 1.15). FT vs SAMFormer 1.07, 1.04, 1.52 (GM 1.19); vs best classical regressor 1.03, 1.03, 1.48. Even counting only the classical regressors, no TSFM beats them in either regime on this dataset, so verdict L stands. SAMFormer is a non-pretrained transformer, treated as a baseline. Data-quality warning: the appendix shows two inconsistent versions of the energy regressor/deep tables (e.g. LinearRegression RMSE 0.2849 vs 0.6287 for horizon 128->64; TimeGPT 0.0662 vs 1.8662 for 256->128), apparently a mislabelled table from another dataset; I used the set consistent with the main text. Zero-shot tables use 64->32 / 128->64 / 256->128 splits for TimesFM and Time-MoE, but the paper does not state that zero-shot and fine-tuned runs share test windows, so same_conditions unclear. 60/40 chronological split, no cross-validation, single run. Tuning: Optuna for SAMFormer (and TimesFM fine-tune); classical regressor tuning not reported. Paper states dataset 'electricity consumption' without source, resolution or aggregation level, so whether it is grid-level load is uncertain."
+ },
+ {
+  "ref": 34,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 5,
+  "tsfm_list": ["Moirai", "Chronos", "Lag-Llama", "MixForecast (authors' own, pretrained on 63k buildings)", "TTMs (pretrained by the authors on the same building corpus)"],
+  "n_baseline": 5,
+  "baseline_list": ["ARIMA", "Linear Regression", "LightGBM", "TFT (trained from scratch, same corpus)", "N-BEATS (trained from scratch, same corpus)"],
+  "tuning": "not_reported",
+  "overlap": "documented",
+  "overlap_dataset": "Smart* (SMART in LOTSA/BuildingsBench, Moirai evaluated; name match only). Authors state that public datasets already used in TSFM pretraining were excluded, so verify the match.",
+  "regimes": {
+    "ZS-uni": {"best_tsfm": "Chronos (external TSFM; MixForecast equal: 21.06 vs 21.08 commercial, 80.49 vs 80.51 residential with Moirai)", "best_baseline": "LightGBM", "metric": "median NRMSE (%), geometric mean of commercial and residential averages", "tsfm_value": null, "baseline_value": null, "error_ratio": 0.871, "verdict": "W"},
+    "FT": {"best_tsfm": "MixForecast fine-tuned (commercial 20.44); best external: Lag-Llama 23.21 commercial, Moirai 66.50 residential", "best_baseline": "LightGBM (not fine-tuned; commercial 26.55, residential 84.32)", "metric": "median NRMSE (%), geometric mean of commercial and residential averages", "tsfm_value": null, "baseline_value": null, "error_ratio": 0.779, "verdict": "W"}
+  },
+  "same_conditions": "unclear",
+  "notes": "Full text read (ACM HTML), Tables 3 and 4. Zero-shot, commercial average: Chronos 21.08, MixForecast 21.06, Moirai 28.25, Lag-Llama 57.42 versus LightGBM 26.55, LR 27.85, TFT 33.71, ARIMA 38.28. Residential average: Moirai 80.51, MixForecast 80.49, Chronos 81.99, Lag-Llama 98.51 versus LightGBM 84.32, LR 86.32, ARIMA 89.35, TFT 94.45. ZS ratios: commercial 21.08/26.55 = 0.794; residential 80.51/84.32 = 0.955; GM 0.871 (with MixForecast: identical to two decimals). Zero-shot is on 1000 unseen buildings day-ahead with 168 h context. Fine-tuned: Moirai 23.34, Lag-Llama 23.21, MixForecast 20.44 commercial; Moirai 66.50, Lag-Llama 80.09, MixForecast 72.45 residential. FT ratios vs LightGBM: external TSFMs only 0.874 commercial, 0.789 residential, GM 0.830; with MixForecast included 0.770 and 0.789, GM 0.779. Note NBEATS and TTMs are listed by the authors under 'pretraining from scratch' (trained on their 63k-building corpus), so they are not zero-shot baselines; if counted as baselines, NBEATS 25.80/84.26 still loses to Chronos/Moirai. Baseline LightGBM and the other traditional models are not fine-tuned further, and in FT the TSFMs have target-building history while the baselines' training data are not described in the part I read, so the comparison conditions are unclear; FT test window (last 6 of 12 months, one week context) probably differs from the zero-shot test set. Baseline tuning not reported in the sections read. MixForecast is the authors' own proposed TSFM; excluding it does not change verdicts. Datasets are buildings (commercial and residential smart meters), day-ahead hourly."
+ },
+ {
+  "ref": 40,
+  "access": "partial",
+  "is_load": true,
+  "n_tsfm": 4,
+  "tsfm_list": ["TiRex (34M)", "Chronos-T5 8M", "Chronos-T5 20M", "Chronos-T5 46M"],
+  "n_baseline": 1,
+  "baseline_list": ["Weekly persistence (previous week)"],
+  "tuning": "not_reported",
+  "overlap": "none_documented",
+  "overlap_dataset": "Austrian energy community (6 households, 1 school, 1 industrial building), 10 months of measurements",
+  "regimes": {
+    "ZS-uni": {"best_tsfm": "TiRex", "best_baseline": "Weekly persistence", "metric": "mean RMSE (kW), walk-forward weekly forecasts over 10 months", "tsfm_value": 1.50, "baseline_value": 1.89, "error_ratio": 0.794, "verdict": "W"}
+  },
+  "same_conditions": "na",
+  "notes": "Abstract and Table 1 read via the preprints.org page text; the full PDF was not accessible. Table 1: RMSE TiRex 1.50, Chronos 8M 1.65, 20M 1.59, 46M 1.64, persistence 1.89 kW; MAE 1.04, 1.13, 1.09, 1.11, 1.30. Best Chronos 1.59/1.89 = 0.841. By nMAE the Chronos models (32.9-33.9 %) beat TiRex (37.55 %), and R2 is higher for Chronos (0.64-0.67 vs 0.47), so the ranking depends on metric; RMSE is the headline in the abstract. The only baseline is a naive persistence, no fitted model. Residual load including local PV. Weekly horizon, single site."
+ },
+ {
+  "ref": 46,
+  "access": "abstract",
+  "is_load": true,
+  "n_tsfm": 1,
+  "tsfm_list": ["TimesFM"],
+  "n_baseline": 2,
+  "baseline_list": ["LSTM", "Conv1D"],
+  "tuning": "not_reported",
+  "overlap": "none_documented",
+  "overlap_dataset": "LNG plant compressor power data (BOG-A, RGTEC-A, RGTEC-B; 534 hourly observations each)",
+  "regimes": {
+    "ZS-uni": {"best_tsfm": "TimesFM", "best_baseline": "LSTM/Conv1D (not distinguished in abstract)", "metric": "RMSE (inferred from abstract)", "tsfm_value": null, "baseline_value": null, "error_ratio": null, "verdict": "W"}
+  },
+  "same_conditions": "na",
+  "notes": "Abstract and introduction only (IEEE Xplore page). The abstract states TimesFM beats the supervised LSTM and Conv1D at day-ahead (H=168, T=24) for all three compressors and is 'exceptional' at long horizons, with RMSE reduced by up to 75.3 % when the context grows from 24 to 168 h (that percentage is a context-length effect, not TSFM versus baseline). Verdict W rests on the abstract only; no numbers seen. Scope: three industrial compressors (device-level power), not grid or building load; small data (534 points)."
+ },
+ {
+  "ref": 52,
+  "access": "abstract",
+  "is_load": true,
+  "n_tsfm": 1,
+  "tsfm_list": ["TimeGPT"],
+  "n_baseline": 3,
+  "baseline_list": ["ARIMA", "xLSTM", "AutoGluon-TimeSeries (ensemble of local and global models; may contain pretrained members, configuration not seen)"],
+  "tuning": "not_reported",
+  "overlap": "none_documented",
+  "overlap_dataset": "PJM Interconnection load (not listed in the overlap file; TimeGPT corpus not documented there)",
+  "regimes": {},
+  "same_conditions": "na",
+  "notes": "Only the abstract of the SciPy 2024 poster was accessible (the poster page returned 403/404). The abstract says xLSTM and AutoGluon-TimeSeries outperform traditional models and does not give the TimeGPT result against the baselines, so no regime can be coded and no numbers were seen. TimeGPT is a TSFM; whether it was zero-shot or fine-tuned is not stated. If the abstract's ranking is read literally, TimeGPT is not among the best models."
+ },
+ {
+  "ref": 58,
+  "access": "full",
+  "is_load": true,
+  "n_tsfm": 3,
+  "tsfm_list": ["Chronos-Bolt (base)", "Chronos-2", "TimesFM-2.5 (200M)"],
+  "n_baseline": 12,
+  "baseline_list": ["Naive", "Seasonal naive", "AutoETS", "AutoARIMA", "ARIMAX", "AutoTheta", "LightGBM", "XGBoost", "N-HiTS", "PatchTST", "TFT", "DeepAR"],
+  "tuning": "budget",
+  "overlap": "none_documented",
+  "overlap_dataset": "ESHED-38 (daily smart-meter data of 38 homes in Erbil, Iraq, released 2026; author argues it is absent from TSFM pretraining)",
+  "regimes": {
+    "ZS-uni": {"best_tsfm": "Chronos-2 [uni] (TimesFM-2.5 tied)", "best_baseline": "AutoETS [uni]", "metric": "rel-gMASE vs seasonal naive, h7 (days 1-7), 38 houses x 48 origins; h1 0.746 vs 0.763 (ratio 0.978), h7 0.780 vs 0.791 (0.986), h30 TimesFM 0.807 vs LightGBM 0.808 (0.999)", "tsfm_value": 0.780, "baseline_value": 0.791, "error_ratio": 0.986, "verdict": "T"},
+    "ZS-cov": {"best_tsfm": "Chronos-2 [exog]", "best_baseline": "ARIMAX [exog]", "metric": "MASE at h7 (Table 3)", "tsfm_value": 0.689, "baseline_value": 0.691, "error_ratio": 0.997, "verdict": "T"}
+  },
+  "same_conditions": "na",
+  "notes": "Full text read through the results (Sections 1-6.6) via arXiv HTML. Headline is the h7 bucket. Ensembles mixing TSFMs with baselines are excluded from both sides. By MASE at h7: Chronos-2 0.673, TimesFM-2.5 0.674, best baseline AutoETS 0.683 (ratio 0.985); sCRPS 0.528 vs 0.543 (0.972). At h1 Chronos-2 is significantly best (Holm-corrected Wilcoxon on sCRPS), so the h1 ratio of 0.978 is borderline W/T by point error but significant on sCRPS. Chronos-2 with covariates (0.689) is worse than Chronos-2 without (0.673), so weather did not help any model. Against ARIMAX, best exog baseline, ZS-cov ratio is 0.997; against the best overall baseline AutoETS 0.689/0.683 = 1.009, still T. Tuning: LightGBM got 25 Optuna TPE trials (validation window); AutoETS/ARIMA use information-criterion model selection; XGBoost and deep nets have fixed or limited configs (deep nets: 3 seeds, 1500 steps, early stopping), so coded budget. The author states the weather record is largely a repeated annual sequence, which weakens the covariate regime. Daily household electricity demand, rolling-origin with 48 weekly origins; test period Jun 2024-Jun 2025."
+ }
+]

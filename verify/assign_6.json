@@ -1,0 +1,34 @@
+[
+ {
+  "ref": 16,
+  "citation": "\u0130. Kaptan et al., \u201cRevisiting Day-Ahead Electricity Load Forecasting: The Effectiveness of Chronos Zero-Shot Models,\u201d Proc. 4th Cogn. Models Artif. Intell. Conf. (AICCONF), pp. 1\u20138, 2026, doi: 10.1109/aicconf69182.2026.11600748."
+ },
+ {
+  "ref": 22,
+  "citation": "C. Fu, L. Cheng, T.-H. Chuang, H. S. Kazmi, and C. Miller, \u201cZero-Shot Building Energy Forecasting Using Chronos-2 Foundation Models,\u201d Proc. ACM Sustain. Week, 2026, doi: 10.1145/3765611.3815488."
+ },
+ {
+  "ref": 28,
+  "citation": "M. Harizaj, A. Harizaj, and O. Idr\u0131z\u0131, \u201cEvaluating Transformer-Based Foundation Models for Time-Series Forecasting Across Multiple Horizons,\u201d TEM J., 2026, doi: 10.18421/tem152-24."
+ },
+ {
+  "ref": 34,
+  "citation": "A. Kumar, H. K. Saravanan, S. Dwivedi, and P. Arjunan, \u201cMixForecast: Mixer-Enhanced Foundation Model for Load Forecasting,\u201d Proc. 2nd Int. Workshop Found. Models Cyber-Phys. Syst. Internet Things, 2025, doi: 10.1145/3722565.3727193."
+ },
+ {
+  "ref": 40,
+  "citation": "P. Wohlgenannt et al., \u201cZero-Shot Weekly Load Forecasting for the Early-Stage Operation of Energy Communities,\u201d Preprints.org, 2026, doi: 10.20944/preprints202606.0013.v1."
+ },
+ {
+  "ref": 46,
+  "citation": "H. Nazir et al., \u201cZero-Shot Power Consumption Forecasting for Electrical Motor-Driven Compressors Using a Time Series Foundation Model,\u201d Proc. 16th IEEE Symp. Comput. Appl. Ind. Electron. (ISCAIE), pp. 1\u20136, 2026, doi: 10.1109/iscaie68866.2026.11576470."
+ },
+ {
+  "ref": 52,
+  "citation": "Y.-J. Chen, \u201cEmploying the strengths of Generative AI supports the execution of time series analysis and forecasting,\u201d Poster, Python Sci. Conf. (SciPy), 2024, doi: 10.25080/xtng2642."
+ },
+ {
+  "ref": 58,
+  "citation": "B. Neupane, \u201cForecasting Daily Household Electricity Demand in a Hot-Arid City: A Comparative Benchmark of Local, Global, Deep and Foundation Models on ESHED-38,\u201d arXiv:2611.14535, 2026."
+ }
+]
