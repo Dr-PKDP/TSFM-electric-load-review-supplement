@@ -4,6 +4,7 @@ r=pd.read_pickle('data/rows81b.pkl'); s2r=json.load(open('data/sid2ref.json'))
 r['ref']=r.study.map(lambda s: s2r[s][0])
 out=[]
 for f in sorted(glob.glob('verify/out_*.json')): out+=json.load(open(f))
+out=[o for o in out if o['ref'] in set(r.ref)]  # studies removed at reference verification are not analyzed
 rows=[]
 for o in out:
     for g,v in (o.get('regimes') or {}).items():

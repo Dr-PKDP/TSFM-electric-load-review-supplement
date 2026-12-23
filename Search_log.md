@@ -1,6 +1,6 @@
 # Search log: time-series foundation models versus locally trained forecasters in electric load forecasting
 
-Revised 19 December 2026. This file replaces the log of 18 December 2026. The corrections are listed at the end.
+Revised 23 December 2026. This file replaces the log of 18 December 2026. The corrections are listed at the end.
 
 ## Database and primary query
 
@@ -27,9 +27,9 @@ works where title-abstract-keywords has ((("foundation model*" or "pretrained" o
 - Records returned: 260. Also returned by the primary query: 114 (112 by OpenAlex ID, 2 by normalized title). Not returned by the primary query: 146.
 - Decisions for the 146, listed in `Supplementary_search_log.csv` (one row per record of the 260): E1 not load, price, solar, wind or heat, 50; E2 no pretrained TSFM or no locally trained baseline, 88; E3 no results, 1; eligible, 3; duplicate of an included study, 1; not assessable without full-text access, 3.
 - Eligible new load studies: W4404649510 (arXiv 2411.14421; ComStock buildings; zero-shot univariate loss, fine-tuned win), W7220907881 (arXiv 2610.08538; SMART-DS customers and transformers; zero-shot univariate loss, LoRA fine-tuned tie), W7166830166 (arXiv 2606.31804; CKW smart meters; interval metric only; zero-shot univariate loss, no fine-tuning).
-- W4413060389 (Lag-Llama, hypermarket load) is the same study as included study R025 (Szabados and Obadovics, manuscript reference [20]).
+- W4413060389 (Lag-Llama, hypermarket load) is the same study as included study R025 (Szabados and Obadovics, manuscript reference [19]).
 - Not assessable without full-text access: W7169765017 (appliance-level load, ISMIS 2026), W7128924986 (J. Clean. Prod. 2026) and W7214039764 (net-load fine-tuning under extreme weather).
-- The three eligible studies are not added to the 51-study analysis. The effect of adding them is reported in Section V of the manuscript: zero-shot univariate baseline wins 15 of 45 (33%); fine-tuned wins 19 of 23.
+- The three eligible studies are not added to the 49-study analysis. The effect of adding them is reported in Section V of the manuscript: zero-shot univariate baseline wins 14 of 43 (33%); fine-tuned wins 18 of 22.
 
 ## Selection counts (corrected)
 
@@ -49,12 +49,16 @@ works where title-abstract-keywords has ((("foundation model*" or "pretrained" o
 | Eligible, duplicate of earlier study S04 (R427) | 1 |
 | Eligible, duplicate report of R329 (R439) | 1 |
 | New load studies | 30 |
+| Removed at reference verification: new study R195 | 1 |
+| New load studies retained | 29 |
 | Earlier load studies | 21 (19 matched by DOI, S04 through R427, S15 screened out and retained) |
-| Included studies | 51 |
+| Removed at reference verification: earlier study S34 | 1 |
+| Earlier load studies retained | 20 |
+| Included studies | 49 |
 
-Arithmetic: 565 - 382 = 183; 183 - 45 = 138; 138 = 62 + 76; 76 = 21 + 55; 55 = 23 + 1 + 1 + 30; 30 + 21 = 51.
+Arithmetic: 565 - 382 = 183; 183 - 45 = 138; 138 = 62 + 76; 76 = 21 + 55; 55 = 23 + 1 + 1 + 30; 30 - 1 = 29; 21 - 1 = 20; 29 + 20 = 49.
 
-Query recall of the 21 earlier load studies: 21 of 21 retrieved (S43 as R423 and S54 as R500); 20 of 21 passed screening.
+Query recall of the 20 retained earlier load studies: 20 of 20 retrieved (S43 as R423 and S54 as R500); 19 of 20 passed screening.
 
 Full-text exclusion codes: E1 not load, price, solar, wind or heat (7); E3 software record or no results (4); E4 no non-pretrained baseline against a TSFM (3); E2 no pretrained TSFM (3); E6 TSFM not used as forecaster (3); E5 language-pretrained GPT-2 only (1).
 
@@ -64,14 +68,19 @@ Full-text exclusion codes: E1 not load, price, solar, wind or heat (7); E3 softw
 - Eligibility: numeric results for at least one pretrained TSFM and at least one baseline fitted on the target data without external pretraining, on electric load forecasting (system level or end use).
 - Coding: language-model agents read retrievable full texts and recorded, per study and regime, the best TSFM, the best baseline, the primary metric, both values, the verdict, baseline tuning, overlap with pretraining data and reading depth.
 - Validation, first check: two further language-model readers re-extracted 20 comparisons drawn at random from the new full-text studies (seed 20261218). All 20 verdicts matched; error ratios agreed within 0.05 in 15 of 20 pairs.
-- Validation, second recoding: six language-model readers, blind to the coded values, re-extracted all 51 studies (prompt and outputs in `verify/`). Verdicts agreed in 64 of 76 common units (kappa 0.71); error ratios agreed within 0.05 in 45 of 62 pairs; tuning category in 35 of 51 studies (kappa 0.52); documented overlap in 43 of 51. Results are in the workbook sheets Recoding_units, Recoding_studies, Recoding_agreement and Recoding_sensitivity. No human has checked these decisions; `Hand_check_priority.csv` lists the items to adjudicate.
+- Validation, second recoding: six language-model readers, blind to the coded values, re-extracted all 51 studies coded at that time (prompt and outputs in `verify/`). For the 49 retained studies, verdicts agreed in 63 of 74 common units (kappa 0.73); error ratios agreed within 0.05 in 47 of 63 pairs; tuning category in 35 of 49 studies (kappa 0.57); documented overlap in 42 of 49. Results are in the workbook sheets Recoding_units, Recoding_studies, Recoding_agreement and Recoding_sensitivity. No human has checked these decisions; `Hand_check_priority.csv` lists the items to adjudicate.
 
 ## Disclosures
 
 - 62 records that passed screening were not assessed at full text (final status "Not assessed" in `Screening_log_corrected.csv`): 61 without retrievable full text and R270, a thesis assessed from its abstract only. About 27 of them plausibly concern electric load (sheet Unassessed_62).
-- The 21 load studies identified before the protocol came from arXiv, Consensus, IEEE Xplore and web searches. Those query strings were not retained.
-- Five studies were coded from abstracts or partial text: S34, S47, R093, R195, R479.
+- The 20 retained load studies identified before the protocol came from arXiv, Consensus, IEEE Xplore and web searches. Those query strings were not retained.
+- Four studies were coded from abstracts or partial text: S41, S43, S50, S54.
 - Only OpenAlex was searched under this protocol. IEEE Xplore, Scopus and Web of Science were not searched.
+
+## Reference verification of 23 December 2026
+
+- S34 (record R142, a Zenodo upload without peer review) and R195 (an undergraduate project with restricted full text) were removed.
+- S47, R093 and R479 were recoded from full texts. S41, S43, S50 and S54 had been listed as full-text coded and are now listed as abstract or partial text.
 
 ## Corrections to the log of 18 December 2026
 
