@@ -77,7 +77,7 @@ for t in ['NR','N','Y']:
     for g in ['ZS-uni','adapted']:
         d=ev[(ev.tuned==t)&(ev.grp==g)]; n2=nu[(nu.tuned==t)&(nu.grp==g)]
         print('tuned',t,g,len(d),d.sid.nunique(),vc(d),'ratios',len(n2),round(n2.ratio.median(),3) if len(n2) else None)
-ext=nu[(nu.ratio>2)|(nu.ratio<0.5)].sort_values('ratio'); print(ext[['sid','regime','verdict','task','base','mclass','npairs','ratio','lo','hi']].round(3).to_string())
+ext=nu[(nu.ratio>2)|(nu.ratio<0.5)].sort_values('ratio'); print(ext[['sid','regime','verdict','task','base','mclass','npairs','ratio']].round(3).to_string())
 nm_=nu[nu.verdict!='M']; print('ratio&nonmixed',len(nm_),nm_.sid.nunique(),'| verdicts in ratio rows',nu.verdict.value_counts().to_dict())
 print(ev.groupby('regime').sid.nunique().to_dict())
 for t in ['Load-system','Load-end-use']:

@@ -7,11 +7,15 @@ def cohen_kappa_score(a,b):
 from scipy.stats import binomtest
 exec(open('verify/sens.py').read().split("B=20000")[0])
 O={o['ref']:o for o in out}
-m=o_.merge(b,on=['ref','regime'],how='outer',suffixes=('_o','_b'),indicator=True)
+# agreement is between the two codings as first made, before the source check corrected the first one
+f=pd.read_csv('data/first_coding.csv')
+b=pd.DataFrame([dict(ref=o['ref'],regime=g,verdict=v.get('verdict'),ratio=v.get('error_ratio')) for o in out for g,v in (o.get('regimes') or {}).items()])
+f1=f.groupby(['ref','regime']).agg(verdict=('verdict','first'),ratio=('error_ratio',lambda x: np.exp(np.log(x.dropna()).mean()) if x.notna().any() else np.nan)).reset_index()
+m=f1.merge(b,on=['ref','regime'],how='outer',suffixes=('_o','_b'),indicator=True)
 both=m[m._merge=='both'].copy()
 both['agree']=both.verdict_o==both.verdict_b
 res={}
-res['units_orig']=len(o_); res['units_blind']=len(b); res['units_both']=len(both)
+res['units_orig']=len(f1); res['units_blind']=len(b); res['units_both']=len(both)
 res['only_orig']=int((m._merge=='left_only').sum()); res['only_blind']=int((m._merge=='right_only').sum())
 res['verdict_agree']=int(both.agree.sum())
 res['kappa']=round(cohen_kappa_score(both.verdict_o,both.verdict_b),3)
@@ -24,7 +28,8 @@ rr=both.dropna(subset=['ratio_o','ratio_b']); d=(rr.ratio_o-rr.ratio_b).abs()
 res['ratio_pairs']=len(rr); res['within05']=int((d<=.05).sum()); res['within10']=int((d<=.10).sum()); res['log_r']=round(float(np.corrcoef(np.log(rr.ratio_o),np.log(rr.ratio_b))[0,1]),3)
 res['median_abs_logdiff']=round(float(np.median(np.abs(np.log(rr.ratio_o/rr.ratio_b)))),3)
 # study level
-st=r.groupby('ref').agg(tuning=('tuning','first'),ov=('pretraining_overlap',lambda x:'documented dataset overlap' in set(x)),nt=('n_tsfm_candidates','max'),nb=('n_baseline_candidates','first'))
+cur=r.groupby('ref').tuning.first()
+st=f.groupby('ref').agg(tuning=('tuning','first'),ov=('pretraining_overlap',lambda x:'documented dataset overlap' in set(x)),nt=('n_tsfm_candidates','max'),nb=('n_baseline_candidates','first'))
 tm={'budget':'search budget reported','fixed':'fixed configuration','not_reported':'not reported'}
 S=pd.DataFrame({ref:dict(access=o['access'],btun=tm[o['tuning']],bov=o['overlap'],bnt=o['n_tsfm'],bnb=o['n_baseline'],tsfm_list='; '.join(o['tsfm_list']),baseline_list='; '.join(o['baseline_list'])) for ref,o in O.items()}).T.join(st)
 S.index.name='ref'
@@ -50,4 +55,4 @@ for a,bb in [('ZS-uni','ZS-cov'),('ZS-uni','FT')]:
     q=p[[a,bb]].dropna(); k=int((q[bb]<q[a]).sum()); res['paired_'+a+'_'+bb]=[len(q),k,round(binomtest(k,len(q)).pvalue,3),round(float(np.exp(np.median(np.log(q[a]/q[bb])))),2)]
 print(json.dumps(res,indent=1))
 json.dump(res,open('verify/agree_out.json','w'),indent=1)
-S.to_pickle('data/studies.pkl'); m.to_pickle('data/units.pkl')
+S['first_tuning']=S.tuning; S['tuning']=cur.reindex(S.index); S.to_pickle('data/studies.pkl'); m.to_pickle('data/units.pkl')

@@ -1,0 +1,77 @@
+ref,study,regime,verdict,error_ratio,tuning,pretraining_overlap,n_tsfm_candidates,n_baseline_candidates
+5,S01,ZS-uni,W,0.83,not reported,none documented,4.0,3
+57,S02,ZS-cov,M,1.02,fixed configuration,none documented,5.0,1
+44,S03,ZS-uni,W,,not reported,documented dataset overlap,2.0,2
+44,S03,FT,W,0.538,not reported,documented dataset overlap,2.0,2
+30,S04,FT,W,0.818,search budget reported,none documented,4.0,4
+30,S04,ZS-cov,M,,search budget reported,none documented,4.0,4
+17,S06,ZS-cov,T,0.89,search budget reported,none documented,2.0,5
+24,S11,ZS-uni,W,0.791,search budget reported,none documented,2.0,3
+25,S14,ZS-cov,W,0.919,fixed configuration,none documented,3.0,6
+25,S14,ZS-uni,L,1.151,fixed configuration,none documented,3.0,6
+6,S15,ZS-cov,M,1.092,search budget reported,documented dataset overlap,1.0,10
+58,S16,ZS-cov,M,0.99,search budget reported,none documented,3.0,12
+48,S20,ZS-uni,T,0.981,fixed configuration,documented dataset overlap,7.0,4
+14,S21,ZS-uni,W,0.54,not reported,none documented,5.0,2
+51,S25,ZS-uni,M,1.052,fixed configuration,documented dataset overlap,5.0,~22
+60,S27,FT,W,0.76,fixed configuration,none documented,1.0,7
+54,S29,ZS-uni,L,1.125,not reported,none documented,3.0,3
+54,S29,FT,W,0.854,not reported,none documented,3.0,3
+16,S41,ZS-uni,W,,search budget reported,none documented,3.0,3
+18,S43,ZS-uni,L,8.944,search budget reported,none documented,2.0,6
+45,S47,ZS-uni,M,0.956,not reported,documented dataset overlap,4.0,6
+46,S50,ZS-uni,W,,not reported,none documented,1.0,2
+15,S54,ZS-uni,W,,fixed configuration,documented dataset overlap,,
+52,R012,ZS-uni,L,42.29,not reported,none documented,,
+32,R015,ZS-uni,W,0.47,not reported,documented dataset overlap,,
+32,R015,ZS-uni,T,0.989,not reported,none documented,,
+33,R019,ZS-uni,W,0.829,search budget reported,none documented,,
+33,R019,ZS-cov,W,0.614,search budget reported,none documented,,
+33,R019,FT,W,0.679,search budget reported,none documented,,
+61,R022,FT,M,,not reported,none documented,,
+21,R025,ZS-uni,L,1.925,not reported,none documented,,
+21,R025,FT,W,0.581,not reported,none documented,,
+59,R026,FT,W,0.853,not reported,documented dataset overlap,,
+34,R038,ZS-uni,W,0.945,not reported,none documented,,
+34,R038,FT,W,0.788,not reported,none documented,,
+35,R044,ZS-uni,W,0.953,fixed configuration,none documented,,
+35,R044,FT,W,0.76,fixed configuration,none documented,,
+29,R082,ZS-cov,L,2.224,search budget reported,none documented,,
+20,R093,ZS-uni,L,1.124,not reported,none documented,4.0,4
+20,R093,FT,W,0.885,not reported,none documented,4.0,4
+26,R168,ZS-uni,W,0.851,not reported,none documented,,
+26,R168,ZS-cov,W,0.479,not reported,none documented,,
+26,R168,FT,W,0.501,not reported,none documented,,
+47,R171,ZS-uni,T,1.015,not reported,none documented,,
+47,R171,FT,W,0.892,not reported,none documented,,
+36,R191,ZS-uni,W,,not reported,none documented,,
+36,R191,ZS-cov,T,0.985,not reported,none documented,,
+36,R191,FT,W,,not reported,none documented,,
+19,R203,ZS-uni,L,1.425,fixed configuration,none documented,,
+19,R203,ZS-cov,L,1.04,fixed configuration,none documented,,
+27,R236,ZS-uni,L,1.23,not reported,none documented,,
+27,R236,FT,W,0.969,not reported,none documented,,
+28,R244,ZS-uni,L,1.19,search budget reported,none documented,,
+28,R244,FT,L,1.21,search budget reported,none documented,,
+38,R256,ZS-uni,W,0.823,not reported,documented dataset overlap,,
+38,R256,FT,W,0.796,not reported,documented dataset overlap,,
+22,R260,ZS-uni,W,0.708,fixed configuration,documented dataset overlap,,
+49,R261,ZS-uni,M,,fixed configuration,none documented,,
+49,R261,ZS-cov,W,0.755,fixed configuration,none documented,,
+49,R261,FT,W,0.777,fixed configuration,none documented,,
+39,R262,ZS-uni,W,0.869,not reported,documented dataset overlap,,
+39,R262,FT,W,0.851,not reported,documented dataset overlap,,
+40,R273,ZS-uni,W,0.794,fixed configuration,none documented,,
+7,R329,ZS-uni,L,1.096,search budget reported,none documented,,
+41,R331,ZS-uni,W,0.757,fixed configuration,none documented,,
+41,R331,ZS-cov,W,0.541,fixed configuration,none documented,,
+50,R335,ZS-uni,M,0.928,not reported,none documented,,
+53,R377,ZS-uni,L,1.072,fixed configuration,none documented,,
+53,R377,ZS-cov,L,1.625,fixed configuration,none documented,,
+53,R377,FT,M,0.983,fixed configuration,none documented,,
+23,R391,ZS-cov,W,0.745,not reported,none documented,,
+23,R391,ZS-uni,W,0.896,not reported,none documented,,
+42,R479,ZS-uni,W,0.91,fixed configuration,none documented,3.0,2
+42,R479,ZS-cov,T,0.966,fixed configuration,none documented,3.0,2
+43,R514,ZS-uni,W,0.5,not reported,none documented,,
+56,R538,ZS-cov,W,0.917,search budget reported,none documented,,
