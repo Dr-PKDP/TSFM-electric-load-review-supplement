@@ -14,6 +14,13 @@ Moirai / LOTSA (Woo et al., arXiv 2402.02592), Appendix A:
 
 TimesFM (Das et al., arXiv 2310.10688): pretraining includes Electricity (hourly 321 series, 15-min), Traffic, Weather; ETT held out.
 
+Chronos-2 (Ansari et al., arXiv 2510.15821), Table 6 (real pretraining datasets), energy entries:
+- Electricity, Solar, Wind Farms, London Smart Meters, Buildings-900K
+
+The BuildingsBench "SMART" set (7 homes, in LOTSA) is not the UMass Smart* apartment data (114 flats) used by R015 and R038, so those rows are coded "none documented".
+
+The overlap flag of every comparison is in the `pretraining_overlap` column of the workbook. The list below gives examples from earlier-coded studies.
+
 # Overlaps with included benchmark studies
 - S20 Meyer 2025 (household STLF): uses IDEAL -> in LOTSA (Moirai evaluated) 
 - S25 Dube 2026: uses LCL (Low Carbon London / London Smart Meters) -> in LOTSA (Moirai) and Chronos Benchmark I (Chronos)

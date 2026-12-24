@@ -70,17 +70,6 @@ print('paired adapted',R['paired_adapted'])
 e=ev[ev.sid!='S15']; a=e[e.grp=='ZS-uni']; b=e[e.grp=='adapted']
 R['without_S15']=dict(loss_diff=round(float((a.verdict=='L').mean()-(b.verdict=='L').mean())*100,1),ci=[round(float(x)) for x in diff_ci(a,b)])
 print('without S15',R['without_S15'])
-# sensitivity: strongest baseline with inputs matched to the foundation model (two studies change)
-MATCHED={('R191','ZS-uni'):('W',0.732),('R191','FT'):('W',0.649),('R377','ZS-uni'):('L',1.153)}
-me,mn=ev.copy(),nu.copy()
-for (s,g),(v,x) in MATCHED.items():
-    me.loc[(me.sid==s)&(me.regime==g),'verdict']=v
-    mn.loc[(mn.sid==s)&(mn.regime==g),['verdict','ratio']]=[v,x]
-R['matched_inputs']=[row(n,me[me.regime.isin(r)],mn[mn.regime.isin(r)]) for n,r in REG]
-d=me[me.regime=='ZS-uni']; w=int((d.verdict=='W').sum()); l=int((d.verdict=='L').sum())
-R['matched_inputs_sign_p']=round(binomtest(w,w+l,.5).pvalue,3)
-for r in R['matched_inputs']: print('matched inputs',r)
-print('matched inputs sign test p',R['matched_inputs_sign_p']); sys.stdout.flush()
 # metric class
 mc=nu.groupby(['mclass','grp']).agg(n=('ratio','size'),studies=('sid','nunique'),med=('ratio','median')).round(3).reset_index()
 print(mc.to_string()); R['mclass']=mc.to_dict('records')
@@ -143,16 +132,20 @@ def one_vote():
     # the two overlap-specific rows of [16] (study R015) become one tie
     m=(rows.sid=='R015')&(rows.regime=='ZS-uni'); g=float(np.exp(np.log(rows[m].ratio).mean()))
     return pd.concat([rows[~m],rows[m].iloc[[0]].assign(verdict='T',ratio=g)],ignore_index=True)
-def matched():
+# univariate zero-shot comparisons whose strongest baseline is reported to use inputs beyond the target
+# history (weather, holiday or calendar variables, survey attributes, other series)
+EXTRA_INPUTS=['R025','R171','R191','R203','R261','R329','R331','R377','R479','R514','S02','S04','S06','S14','S15','S16','S41','S54']
+def history_only(): return rows[~((rows.regime=='ZS-uni')&rows.sid.isin(EXTRA_INPUTS))]
+def operator_forecast():
+    # [19] (study R479): the system operator's day-ahead forecast (700 MW) taken as the baseline
     d=rows.copy()
-    for (s,g),(v,x) in MATCHED.items(): d.loc[(d.sid==s)&(d.regime==g),['verdict','ratio']]=[v,x]
+    for g,x in [('ZS-uni',1413/700),('ZS-cov',916/700)]: d.loc[(d.sid=='R479')&(d.regime==g),['verdict','ratio']]=['L',x]
     return d
 def keep(mask): return rows[mask]
 V=[('Main analysis',rows),
  ('Tie margin 0%',margin(0.0)),('Tie margin 1%',margin(0.01)),('Tie margin 5%',margin(0.05)),('Tie margin 10%',margin(0.10)),
  ('Study [16] counted once',one_vote()),
  ('Without documented pretraining overlap',keep(rows.overlap3!='documented dataset overlap')),
- ('Without documented or possible overlap',keep(rows.overlap3=='none documented')),
  ('Peer-reviewed only',keep(rows.publication=='peer-reviewed')),
  ('Preprints and reports only',keep(rows.publication!='peer-reviewed')),
  ('Reproducible-search studies only',keep(rows.origin=='reproducible search')),
@@ -163,9 +156,10 @@ V=[('Main analysis',rows),
  ('End-use load only',keep(rows.load_level=='end-use')),
  ('System load only',keep(rows.load_level=='system')),
  ('Without the poster with ratio 42.3',keep(rows.sid!='R012')),
- ('Matched-input baselines',matched()),
+ ('Baselines given the target history only',history_only()),
+ ('Operator forecast as baseline in [19]',operator_forecast()),
  ('With the excluded dissertation',add([('R093','ZS-uni','L',1.124),('R093','FT','W',0.885)])),
- ('[33] zero-shot with weather only (tie)',rows.assign(verdict=np.where((rows.sid=='R479')&(rows.regime=='ZS-cov'),'T',rows.verdict),ratio=np.where((rows.sid=='R479')&(rows.regime=='ZS-cov'),980/1014,rows.ratio))),
+ ('[19] zero-shot with weather only (tie)',rows.assign(verdict=np.where((rows.sid=='R479')&(rows.regime=='ZS-cov'),'T',rows.verdict),ratio=np.where((rows.sid=='R479')&(rows.regime=='ZS-cov'),980/1014,rows.ratio))),
  ('Adding the three second-query studies',add([('Q58','ZS-uni','L',np.nan),('Q59','ZS-uni','L',np.nan),('Q60','ZS-uni','L',np.nan),('Q58','FT','W',np.nan),('Q59','FT','T',np.nan)])),
  ('Adding the two with point errors',add([('Q58','ZS-uni','L',np.nan),('Q59','ZS-uni','L',np.nan),('Q58','FT','W',np.nan),('Q59','FT','T',np.nan)]))]
 R['zs_sensitivity']=[summary(n,d) for n,d in V]

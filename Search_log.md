@@ -29,7 +29,7 @@ works where title-abstract-keywords has ((("foundation model*" or "pretrained" o
 - Eligible new load studies: W4404649510 (arXiv 2411.14421; ComStock buildings; zero-shot univariate loss, fine-tuned win), W7220907881 (arXiv 2610.08538; SMART-DS customers and transformers; zero-shot univariate loss, LoRA fine-tuned tie), W7166830166 (arXiv 2606.31804; CKW smart meters; interval metric only; zero-shot univariate loss, no fine-tuning).
 - W4413060389 (Lag-Llama, hypermarket load) is the same study as included study R025 (Szabados and Obadovics, manuscript reference [19]).
 - Not assessable without full-text access: W7169765017 (appliance-level load, ISMIS 2026), W7128924986 (J. Clean. Prod. 2026) and W7214039764 (net-load fine-tuning under extreme weather).
-- The three eligible studies are not added to the 46-study analysis. The effect of adding them is reported in Section V of the manuscript: zero-shot univariate baseline wins 14 of 44 (32%); fine-tuned wins 18 of 22.
+- The three eligible studies are not added to the 46-study analysis. The effect of adding them is reported in Section V of the manuscript: zero-shot univariate baseline wins 15 of 45 (33%); fine-tuned wins 19 of 23.
 
 ## Selection counts (corrected)
 
@@ -82,7 +82,7 @@ Full-text exclusion codes: E1 not load, price, solar, wind or heat (7); E3 softw
 
 - S34 (record R142, a Zenodo upload without peer review) and R195 (an undergraduate project with restricted full text) were removed.
 - S47, R093 and R479 were recoded from full texts. S41, S43, S50 and S54 had been listed as full-text coded and were then listed as abstract or partial text.
-- Source check of 24 December 2026: S41, S43, S50 and S54 were recoded from full texts. S19 (record R143) was removed because its load tables repeat R015 and its covariate comparison concerns indoor temperature. R335 (a bachelor capstone project) was removed. R093 (a doctoral dissertation) was removed on source quality: no peer-reviewed version of its load chapter was found, and its error values are inconsistent. R479 (zero-shot with covariates) now uses the run with weather and calendar inputs, which the source labels exploratory. One baseline rule now applies to every study: the strongest locally trained baseline scored on the same test data, whatever inputs it uses. `code/analysis_regime_stats.py` also reports the matched-input alternative.
+- Source check of 24 December 2026: S41, S43, S50 and S54 were recoded from full texts. S19 (record R143) was removed because its load tables repeat R015 and its covariate comparison concerns indoor temperature. R335 (a bachelor capstone project) was removed. R093 (a doctoral dissertation) was removed on source quality: no peer-reviewed version of its load chapter was found, and its error values are inconsistent. R479 (zero-shot with covariates) now uses the run with weather and calendar inputs, which the source labels exploratory. One baseline rule now applies to every study: the strongest locally trained baseline scored on the same test data, whatever inputs it uses. `code/analysis_regime_stats.py` also reports the result with only the baselines that are not reported to use extra inputs.
 
 ## Corrections to the log of 18 December 2026
 
