@@ -70,6 +70,10 @@ print('paired adapted',R['paired_adapted'])
 e=ev[ev.sid!='S15']; a=e[e.grp=='ZS-uni']; b=e[e.grp=='adapted']
 R['without_S15']=dict(loss_diff=round(float((a.verdict=='L').mean()-(b.verdict=='L').mean())*100,1),ci=[round(float(x)) for x in diff_ci(a,b)])
 print('without S15',R['without_S15'])
+# sensitivity: without R026, whose model and baselines are scored on unequal test windows
+e=ev[ev.sid!='R026']; a=e[e.grp=='ZS-uni']; b=e[e.grp=='adapted']
+R['without_R026']=dict(loss_diff=round(float((a.verdict=='L').mean()-(b.verdict=='L').mean())*100,1),ci=[round(float(x),1) for x in diff_ci(a,b)])
+print('without R026',R['without_R026'])
 # metric class
 mc=nu.groupby(['mclass','grp']).agg(n=('ratio','size'),studies=('sid','nunique'),med=('ratio','median')).round(3).reset_index()
 print(mc.to_string()); R['mclass']=mc.to_dict('records')

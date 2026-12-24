@@ -27,7 +27,7 @@ Supplement to "Do Time-Series Foundation Models Outperform Locally Trained Forec
 
 Five studies were removed: S34, a self-archived manuscript without peer review (record R142); R195, an undergraduate project whose full text is restricted; R335, a bachelor capstone project; R093, a doctoral dissertation whose load chapter has no peer-reviewed version that we found and reports inconsistent error values (a judgment made after coding, and `Zero_shot_sensitivity` gives the result with it); and S19 (record R143), whose load tables repeat those of R015 and whose covariate comparison concerns indoor temperature. Their rows are dropped from `data/` and from every analysis sheet, and `verify/sens.py` skips them. The files in `verify/` keep the reader outputs as produced.
 
-The coded values were checked against the source texts, which changed verdicts, ratios, regimes and tuning codes. The sheet `Recoding_units` shows each unit in the first coding, the recoding and the corrected coding. All 46 studies are coded from full texts. `Hand_check_priority.csv` lists the items for a human to adjudicate.
+The coded values were checked against the source texts, which changed verdicts, ratios, regimes and tuning codes. The sheet `Recoding_units` shows each unit in the first coding, the recoding and the corrected coding. 45 of the 46 studies are coded from full texts. For R171 the results table was only partly readable, and its univariate zero-shot tie rests on the article text. `Hand_check_priority.csv` lists the items for a human to adjudicate.
 
 ## Reproduction
 

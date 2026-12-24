@@ -48,8 +48,8 @@ R082,ZS-cov,L,R082,Load-system,NN,Y,F,N,Pre,new,adapted
 R168,ZS-uni,W,R168,Load-end-use,Stat,NR,F,N,Peer,new,ZS-uni
 R168,ZS-cov,W,R168,Load-end-use,Stat,NR,F,N,Peer,new,adapted
 R168,FT,W,R168,Load-end-use,Stat,NR,F,N,Peer,new,adapted
-R171,ZS-uni,T,R171,Load-end-use,Tree,NR,F,N,Peer,new,ZS-uni
-R171,FT,W,R171,Load-end-use,Tree,NR,F,N,Peer,new,adapted
+R171,ZS-uni,T,R171,Load-end-use,Tree,NR,P,N,Peer,new,ZS-uni
+R171,FT,W,R171,Load-end-use,Tree,NR,P,N,Peer,new,adapted
 R191,ZS-uni,L,R191,Load-end-use,Tree,NR,F,N,Peer,new,ZS-uni
 R191,ZS-cov,L,R191,Load-end-use,Tree,NR,F,N,Peer,new,adapted
 R191,FT,W,R191,Load-end-use,Tree,NR,F,N,Peer,new,adapted
