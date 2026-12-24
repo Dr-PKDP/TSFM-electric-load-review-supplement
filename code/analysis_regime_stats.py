@@ -60,12 +60,27 @@ R['paired']={}
 for a,b in [('ZS-uni','ZS-cov'),('ZS-uni','FT')]:
     q=p[[a,b]].dropna(); k=int((q[b]<q[a]).sum()); R['paired'][a+'|'+b]=[len(q),k,round(binomtest(k,len(q),.5).pvalue,3),round(float(np.exp(np.median(np.log(q[a]/q[b])))),2)]
 print(R['paired'])
-ex=ev[ev.read!='A']; nex=nu[nu.read!='A']
-R['exclA']=[row(n,ex[ex.regime.isin(r)],nex[nex.regime.isin(r)]) for n,r in REG]
-for r in R['exclA']: print('exclA',r)
-ea=ex[ex.grp=='ZS-uni']; eb=ex[ex.grp=='adapted']; na=nex[nex.grp=='ZS-uni']; nb=nex[nex.grp=='adapted']
-R['exclA_contrast']=dict(loss_diff=round(((ea.verdict=='L').mean()-(eb.verdict=='L').mean())*100,1),ci=[round(float(x)) for x in diff_ci(ea,eb)],ratio=round(float(na.ratio.median()/nb.ratio.median()),2),ratio_ci=[round(float(x),2) for x in ratio_contrast_ci(na,nb)])
-print(R['exclA_contrast']); sys.stdout.flush()
+# paired within-study ratio, zero-shot univariate against ZS-cov + FT, with a bootstrap over the paired studies
+q=nu.groupby(['sid','grp']).ratio.apply(lambda x:np.exp(np.log(x).mean())).unstack().dropna()
+z=np.log(q['ZS-uni']/q['adapted']).values; k=int((z>0).sum())
+bs=np.median(z[np.random.default_rng(20261218).integers(0,len(z),(B,len(z)))],axis=1)
+R['paired_adapted']=dict(studies=len(z),lower=k,p=round(binomtest(k,len(z),.5).pvalue,3),median=round(float(np.exp(np.median(z))),2),ci=[round(float(v),2) for v in np.exp(np.percentile(bs,[2.5,97.5]))])
+print('paired adapted',R['paired_adapted'])
+# sensitivity: without S15, the study screened out by both reviewers and retained
+e=ev[ev.sid!='S15']; a=e[e.grp=='ZS-uni']; b=e[e.grp=='adapted']
+R['without_S15']=dict(loss_diff=round(float((a.verdict=='L').mean()-(b.verdict=='L').mean())*100,1),ci=[round(float(x)) for x in diff_ci(a,b)])
+print('without S15',R['without_S15'])
+# sensitivity: strongest baseline with inputs matched to the foundation model (two studies change)
+MATCHED={('R191','ZS-uni'):('W',0.732),('R191','FT'):('W',0.649),('R377','ZS-uni'):('L',1.153)}
+me,mn=ev.copy(),nu.copy()
+for (s,g),(v,x) in MATCHED.items():
+    me.loc[(me.sid==s)&(me.regime==g),'verdict']=v
+    mn.loc[(mn.sid==s)&(mn.regime==g),['verdict','ratio']]=[v,x]
+R['matched_inputs']=[row(n,me[me.regime.isin(r)],mn[mn.regime.isin(r)]) for n,r in REG]
+d=me[me.regime=='ZS-uni']; w=int((d.verdict=='W').sum()); l=int((d.verdict=='L').sum())
+R['matched_inputs_sign_p']=round(binomtest(w,w+l,.5).pvalue,3)
+for r in R['matched_inputs']: print('matched inputs',r)
+print('matched inputs sign test p',R['matched_inputs_sign_p']); sys.stdout.flush()
 # metric class
 mc=nu.groupby(['mclass','grp']).agg(n=('ratio','size'),studies=('sid','nunique'),med=('ratio','median')).round(3).reset_index()
 print(mc.to_string()); R['mclass']=mc.to_dict('records')
@@ -83,4 +98,10 @@ print(ev.groupby('regime').sid.nunique().to_dict())
 for t in ['Load-system','Load-end-use']:
     for g in ['ZS-uni','ZS-cov','FT']:
         d=ev[(ev.task==t)&(ev.regime==g)]; print(t,g,len(d),vc(d))
+# TSFM win share by baseline-tuning category, corrected coding (NR not reported, N fixed configuration, Y search budget)
+R['tuning']={}
+for t,l in [('NR','not reported'),('N','fixed configuration'),('Y','search budget reported')]:
+    d=ev[ev.tuned==t]
+    R['tuning'][l]=dict(n=len(d),studies=int(d.sid.nunique()),W=int((d.verdict=='W').sum()),W_pct=round(100*float((d.verdict=='W').mean())),ci=[round(float(x)) for x in share_ci(d,'W')])
+    print('tuning',l,R['tuning'][l])
 json.dump(R,open('regime_stats_output.json','w'),indent=1,default=str)
