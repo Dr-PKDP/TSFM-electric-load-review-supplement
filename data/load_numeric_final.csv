@@ -37,8 +37,6 @@ R038,FT,W,Load-end-use,Tree,NR,F,Peer,N,2,-0.24974423311138874,0.779,sq,adapted,
 R044,ZS-uni,W,Load-end-use,Stat,N,F,Peer,N,1,-0.0481403753279349,0.953,mix,ZS-uni,ZS-uni
 R044,FT,W,Load-end-use,Stat,N,F,Peer,N,1,-0.2744368457017603,0.76,mix,adapted,adapted
 R082,ZS-cov,L,Load-system,NN,Y,F,Pre,N,1,0.8197798314933114,2.27,sq,adapted,adapted
-R093,ZS-uni,L,Load-end-use,NN,NR,F,Pre,N,3,0.116575646151102,1.123642506483183,abs,ZS-uni,ZS-uni
-R093,FT,W,Load-end-use,NN,NR,F,Pre,N,3,-0.1226952962830129,0.8845331420392141,abs,adapted,adapted
 R168,ZS-uni,W,Load-end-use,Stat,NR,F,Peer,N,2,-0.1232982163444936,0.884,pct,ZS-uni,ZS-uni
 R168,ZS-cov,W,Load-end-use,Stat,NR,F,Peer,N,2,-0.7215466550816433,0.486,pct,adapted,adapted
 R168,FT,W,Load-end-use,Stat,NR,F,Peer,N,2,-0.6616485135005743,0.516,pct,adapted,adapted
@@ -70,7 +68,7 @@ R377,ZS-cov,L,Load-system,NN,N,F,Peer,N,6,0.5709795465857378,1.77,pct,adapted,ad
 R377,FT,M,Load-system,NN,N,F,Peer,N,6,0.009950330853168,1.01,pct,adapted,adapted
 R391,ZS-uni,W,Load-end-use,Tree,NR,F,Pre,N,1,-0.3285040669720361,0.72,abs,ZS-uni,ZS-uni
 R479,ZS-uni,W,Load-system,Lin,N,F,Pre,N,1,-0.0944734404641596,0.9098518995492596,abs,ZS-uni,ZS-uni
-R479,ZS-cov,T,Load-system,Lin,N,F,Pre,N,1,-0.0341056124865108,0.9664694280078896,abs,adapted,adapted
+R479,ZS-cov,W,Load-system,Lin,N,F,Pre,N,1,-0.10164181947699825,0.903353057199211,abs,adapted,adapted
 R514,ZS-uni,W,Load-end-use,NN,NR,F,Peer,N,1,-0.6931471805599453,0.5,sq,ZS-uni,ZS-uni
 R538,ZS-cov,W,Load-system,Tree,Y,F,Pre,N,2,-0.0682788407532943,0.934,prob,adapted,adapted
 S47,ZS-uni,M,Load-end-use,Tree,NR,F,Peer,Y,2,-0.034591444769619,0.966,sq,ZS-uni,ZS-uni

@@ -37,8 +37,6 @@ ref,study,regime,verdict,error_ratio,tuning,pretraining_overlap,n_tsfm_candidate
 35,R044,ZS-uni,W,0.953,fixed configuration,none documented,,
 35,R044,FT,W,0.76,fixed configuration,none documented,,
 29,R082,ZS-cov,L,2.224,search budget reported,none documented,,
-20,R093,ZS-uni,L,1.124,not reported,none documented,4.0,4
-20,R093,FT,W,0.885,not reported,none documented,4.0,4
 26,R168,ZS-uni,W,0.851,not reported,none documented,,
 26,R168,ZS-cov,W,0.479,not reported,none documented,,
 26,R168,FT,W,0.501,not reported,none documented,,

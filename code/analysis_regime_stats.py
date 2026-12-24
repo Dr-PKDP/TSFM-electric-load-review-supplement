@@ -104,4 +104,93 @@ for t,l in [('NR','not reported'),('N','fixed configuration'),('Y','search budge
     d=ev[ev.tuned==t]
     R['tuning'][l]=dict(n=len(d),studies=int(d.sid.nunique()),W=int((d.verdict=='W').sum()),W_pct=round(100*float((d.verdict=='W').mean())),ci=[round(float(x)) for x in share_ci(d,'W')])
     print('tuning',l,R['tuning'][l])
+# Sensitivity of the univariate zero-shot result, and of its contrast with ZS-cov + FT.
+# Every variant listed here is reported, whatever it shows. Run verify/sens.py first (recoding variants).
+from scipy.stats import wilcoxon
+rows=pd.read_pickle(D+'rows81b.pkl')[['study','regime','verdict','error_ratio','overlap3','origin','publication','tuning','baseline_class','load_level']]
+rows=rows.rename(columns={'study':'sid','error_ratio':'ratio'}).reset_index(drop=True)
+def boot(d):
+    sids=np.array(sorted(d.sid.unique())); g=np.random.default_rng(20261218)
+    m=np.stack([np.bincount(g.integers(0,len(sids),len(sids)),minlength=len(sids)) for _ in range(B)])
+    return m[:,np.searchsorted(sids,d.sid.values)]          # B x rows: times each row is drawn
+def med_interval(d):
+    q=d.dropna(subset=['ratio'])
+    if len(q)<5: return None
+    o=np.argsort(q.ratio.values,kind='stable'); v=np.log(q.ratio.values[o]); c=np.cumsum(boot(d)[:,d.ratio.notna().values][:,o],axis=1)
+    n=c[:,-1]; c,n=c[n>0],n[n>0]
+    lo=v[(c<=((n-1)//2)[:,None]).sum(1)]; hi=v[(c<=(n//2)[:,None]).sum(1)]
+    return [round(float(x),2) for x in np.exp(np.percentile((lo+hi)/2,[2.5,97.5]))]
+def summary(name,d):
+    z=d[d.regime=='ZS-uni']; a=d[d.regime!='ZS-uni']; c=vc(z); W,L=c['W'],c['L']
+    m=boot(d); iz=(d.regime=='ZS-uni').values; il=(d.verdict=='L').values
+    nz,na=m[:,iz].sum(1),m[:,~iz].sum(1); ok=(nz>0)&(na>0)
+    df=m[:,iz&il].sum(1)[ok]/nz[ok]-m[:,~iz&il].sum(1)[ok]/na[ok]
+    return dict(variant=name,comparisons=len(z),studies=int(z.sid.nunique()),**c,baseline_win_pct=round(100*L/len(z)),
+        sign_p=round(binomtest(W,W+L,.5).pvalue,3),ratios=int(z.ratio.notna().sum()),median=round(float(z.ratio.median()),2) if z.ratio.notna().any() else None,
+        median_ci=med_interval(z),contrast=round(100*float((z.verdict=='L').mean()-(a.verdict=='L').mean()),1),
+        contrast_ci=[int(round(float(x))) for x in np.percentile(df,[2.5,97.5])*100])
+def margin(t):
+    # verdicts re-derived from the error ratio with tie margin t; mixed results, interval ties and
+    # comparisons without a ratio, or whose ratio points against the verdict, keep their coded verdict
+    d=rows.copy()
+    for i,r in d.iterrows():
+        x=r.ratio
+        if pd.isna(x) or r.verdict=='M' or (r.verdict=='T' and abs(x-1)>0.02) or (r.verdict=='W' and x>1) or (r.verdict=='L' and x<1): continue
+        d.loc[i,'verdict']='W' if x<1-t else ('L' if x>1+t else 'T')
+    return d
+def add(extra): return pd.concat([rows,pd.DataFrame(extra,columns=['sid','regime','verdict','ratio'])],ignore_index=True)
+def one_vote():
+    # the two overlap-specific rows of [16] (study R015) become one tie
+    m=(rows.sid=='R015')&(rows.regime=='ZS-uni'); g=float(np.exp(np.log(rows[m].ratio).mean()))
+    return pd.concat([rows[~m],rows[m].iloc[[0]].assign(verdict='T',ratio=g)],ignore_index=True)
+def matched():
+    d=rows.copy()
+    for (s,g),(v,x) in MATCHED.items(): d.loc[(d.sid==s)&(d.regime==g),['verdict','ratio']]=[v,x]
+    return d
+def keep(mask): return rows[mask]
+V=[('Main analysis',rows),
+ ('Tie margin 0%',margin(0.0)),('Tie margin 1%',margin(0.01)),('Tie margin 5%',margin(0.05)),('Tie margin 10%',margin(0.10)),
+ ('Study [16] counted once',one_vote()),
+ ('Without documented pretraining overlap',keep(rows.overlap3!='documented dataset overlap')),
+ ('Without documented or possible overlap',keep(rows.overlap3=='none documented')),
+ ('Peer-reviewed only',keep(rows.publication=='peer-reviewed')),
+ ('Preprints and reports only',keep(rows.publication!='peer-reviewed')),
+ ('Reproducible-search studies only',keep(rows.origin=='reproducible search')),
+ ('Baseline tuning reported',keep(rows.tuning!='not reported')),
+ ('Baseline search budget reported',keep(rows.tuning=='search budget reported')),
+ ('Neural or tree-ensemble baseline',keep(rows.baseline_class.isin(['NN','Tree']))),
+ ('Statistical, linear or kernel baseline',keep(~rows.baseline_class.isin(['NN','Tree']))),
+ ('End-use load only',keep(rows.load_level=='end-use')),
+ ('System load only',keep(rows.load_level=='system')),
+ ('Without the poster with ratio 42.3',keep(rows.sid!='R012')),
+ ('Matched-input baselines',matched()),
+ ('With the excluded dissertation',add([('R093','ZS-uni','L',1.124),('R093','FT','W',0.885)])),
+ ('[33] zero-shot with weather only (tie)',rows.assign(verdict=np.where((rows.sid=='R479')&(rows.regime=='ZS-cov'),'T',rows.verdict),ratio=np.where((rows.sid=='R479')&(rows.regime=='ZS-cov'),980/1014,rows.ratio))),
+ ('Adding the three second-query studies',add([('Q58','ZS-uni','L',np.nan),('Q59','ZS-uni','L',np.nan),('Q60','ZS-uni','L',np.nan),('Q58','FT','W',np.nan),('Q59','FT','T',np.nan)])),
+ ('Adding the two with point errors',add([('Q58','ZS-uni','L',np.nan),('Q59','ZS-uni','L',np.nan),('Q58','FT','W',np.nan),('Q59','FT','T',np.nan)]))]
+R['zs_sensitivity']=[summary(n,d) for n,d in V]
+S=json.load(open('verify/sens_out.json'))
+for key,name in [('blind only','Second recoding alone'),('blind, original where blind absent','Recoding, corrected coding where absent')]:
+    z,c=S[key]['ZS-uni'],S[key]['contrast']
+    R['zs_sensitivity'].append(dict(variant=name,comparisons=z['n'],W=z['W'],T=z['T'],M=z['M'],L=z['L'],baseline_win_pct=round(z['loss_pct']),
+        sign_p=z['sign_p'],ratios=z['nratio'],median=round(z['median'],2),median_ci=z['med_ci'],contrast=c['loss_diff'],contrast_ci=c['ci']))
+for r in R['zs_sensitivity']: print(r)
+# leave one study out
+loo=[]
+for s_ in sorted(rows.sid.unique()):
+    z=rows[(rows.sid!=s_)&(rows.regime=='ZS-uni')]; c=vc(z)
+    loo.append((c['W'],c['L'],binomtest(c['W'],c['W']+c['L'],.5).pvalue,100*c['L']/len(z),z.ratio.median()))
+loo=np.array(loo)
+R['leave_one_study_out']={k:[round(float(loo[:,i].min()),3),round(float(loo[:,i].max()),3)] for i,k in enumerate(['wins','losses','sign_p','baseline_win_pct','median'])}
+print('leave one study out',R['leave_one_study_out'])
+# tests on the size of the error ratio, one value per study (geometric mean)
+pz=rows[(rows.regime=='ZS-uni')&rows.ratio.notna()]
+R['zs_ratio_tests']=[]
+for name,d in [('all studies',pz),('without the poster',pz[pz.sid!='R012'])]:
+    y=d.groupby('sid').ratio.apply(lambda x:np.log(x).mean()).values
+    g=np.random.default_rng(20261218); bs=y[g.integers(0,len(y),(B,len(y)))].mean(1)
+    lo,hi=int((y<0).sum()),int((y>0).sum())
+    t=dict(set=name,studies=len(y),lower=lo,higher=hi,sign_p=round(binomtest(lo,lo+hi,.5).pvalue,3),wilcoxon_p=round(float(wilcoxon(y).pvalue),3),
+        geometric_mean=round(float(np.exp(y.mean())),2),ci=[round(float(x),2) for x in np.exp(np.percentile(bs,[2.5,97.5]))])
+    R['zs_ratio_tests'].append(t); print(t)
 json.dump(R,open('regime_stats_output.json','w'),indent=1,default=str)
