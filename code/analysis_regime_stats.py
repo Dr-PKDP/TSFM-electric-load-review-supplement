@@ -1,7 +1,17 @@
-import pandas as pd, numpy as np, json, sys
+import pandas as pd, numpy as np, json, sys, glob
 from scipy.stats import binomtest
 D='data/'
 ev=pd.read_csv(D+'load_evidence_final.csv'); nu=pd.read_csv(D+'load_numeric_final.csv')
+# eligibility audit: one study is excluded because its target data set is not identified
+EXCLUDED=['R244']
+ev=ev[~ev.sid.isin(EXCLUDED)].reset_index(drop=True); nu=nu[~nu.sid.isin(EXCLUDED)].reset_index(drop=True)
+# one vote per study and regime: the two zero-shot rows of [16] (study R015; one win, one tie) count as one tie
+def merge16(d):
+    m=(d.sid=='R015')&(d.regime=='ZS-uni')
+    one=d[m].iloc[[0]].assign(verdict='T')
+    if 'ratio' in d: one=one.assign(ratio=float(np.exp(np.log(d[m].ratio).mean())))
+    return pd.concat([d[~m],one],ignore_index=True)
+ev=merge16(ev); nu=merge16(nu)
 ev['grp']=np.where(ev.regime=='ZS-uni','ZS-uni','adapted'); nu['grp']=np.where(nu.regime=='ZS-uni','ZS-uni','adapted')
 B=20000; rng=np.random.default_rng(20261218)
 SIDS=np.array(sorted(ev.sid.unique())); NS=len(SIDS)
@@ -98,6 +108,13 @@ for t,l in [('NR','not reported'),('N','fixed configuration'),('Y','search budge
 from scipy.stats import wilcoxon
 rows=pd.read_pickle(D+'rows81b.pkl')[['study','regime','verdict','error_ratio','overlap3','origin','publication','tuning','baseline_class','load_level']]
 rows=rows.rename(columns={'study':'sid','error_ratio':'ratio'}).reset_index(drop=True)
+audit=pd.read_csv(D+'eligibility_audit.csv')
+assert (audit.study.values==rows.sid.values).all() and (audit.regime.values==rows.regime.values).all()
+for c in ['parity','base_config','pair_selection','overlap_class','n_tsfm','n_baseline','hclass','metric_class','eligible','test_window']: rows[c]=audit[c].values
+all_rows=rows.copy()                     # including the excluded study, for one sensitivity variant
+rows=rows[~rows.sid.isin(EXCLUDED)].reset_index(drop=True)
+rows_split=rows.copy()                   # [16] entered as two rows, one sensitivity variant
+rows=merge16(rows); all_rows=merge16(all_rows)
 def boot(d):
     sids=np.array(sorted(d.sid.unique())); g=np.random.default_rng(20261218)
     m=np.stack([np.bincount(g.integers(0,len(sids),len(sids)),minlength=len(sids)) for _ in range(B)])
@@ -128,14 +145,9 @@ def margin(t):
         d.loc[i,'verdict']='W' if x<1-t else ('L' if x>1+t else 'T')
     return d
 def add(extra): return pd.concat([rows,pd.DataFrame(extra,columns=['sid','regime','verdict','ratio'])],ignore_index=True)
-def one_vote():
-    # the two overlap-specific rows of [16] (study R015) become one tie
-    m=(rows.sid=='R015')&(rows.regime=='ZS-uni'); g=float(np.exp(np.log(rows[m].ratio).mean()))
-    return pd.concat([rows[~m],rows[m].iloc[[0]].assign(verdict='T',ratio=g)],ignore_index=True)
-# univariate zero-shot comparisons whose strongest baseline is reported to use inputs beyond the target
-# history (weather, holiday or calendar variables, survey attributes, other series)
-EXTRA_INPUTS=['R025','R171','R191','R203','R261','R329','R331','R377','R479','R514','S02','S04','S06','S14','S15','S16','S41','S54']
-def history_only(): return rows[~((rows.regime=='ZS-uni')&rows.sid.isin(EXTRA_INPUTS))]
+# parity 'B': the compared baseline uses inputs the foundation model did not receive (weather, holiday or
+# calendar variables, survey attributes, metadata)
+def history_only(): return rows[~((rows.regime=='ZS-uni')&(rows.parity=='B'))]
 def operator_forecast():
     # [19] (study R479): the system operator's day-ahead forecast (700 MW) taken as the baseline
     d=rows.copy()
@@ -144,7 +156,7 @@ def operator_forecast():
 def keep(mask): return rows[mask]
 V=[('Main analysis',rows),
  ('Tie margin 0%',margin(0.0)),('Tie margin 1%',margin(0.01)),('Tie margin 5%',margin(0.05)),('Tie margin 10%',margin(0.10)),
- ('Study [16] counted once',one_vote()),
+ ('Study [16] entered as two rows',rows_split),
  ('Without documented pretraining overlap',keep(rows.overlap3!='documented dataset overlap')),
  ('Peer-reviewed only',keep(rows.publication=='peer-reviewed')),
  ('Preprints and reports only',keep(rows.publication!='peer-reviewed')),
@@ -160,6 +172,16 @@ V=[('Main analysis',rows),
  ('Operator forecast as baseline in [20]',operator_forecast()),
  ('With the excluded dissertation',add([('R093','ZS-uni','L',1.124),('R093','FT','W',0.885)])),
  ('[20] zero-shot with weather only (tie)',rows.assign(verdict=np.where((rows.sid=='R479')&(rows.regime=='ZS-cov'),'T',rows.verdict),ratio=np.where((rows.sid=='R479')&(rows.regime=='ZS-cov'),980/1014,rows.ratio))),
+ ('Matched information only',keep(rows.parity=='M')),
+ ('One foundation-model candidate (no selection on that side)',keep(rows.n_tsfm==1)),
+ ('Verifiably no documented overlap',keep(rows.overlap_class=='none documented')),
+ ('Baseline configured on validation data',keep(rows.base_config=='validation')),
+ ('Test window wholly after 2023',keep(rows.test_window=='after 2023')),
+ ('Horizon of at most 36 h',keep(rows.hclass=='D')),
+ ('Horizon above 36 h',keep(rows.hclass.isin(['M','L']))),
+ ('Including the excluded study (unidentified data set)',all_rows),
+ ('Without study [6] (screened out, retained)',keep(rows.sid!='S15')),
+ ('Univariate tie of [17] as a baseline win',rows.assign(verdict=np.where((rows.sid=='R171')&(rows.regime=='ZS-uni'),'L',rows.verdict))),
  ('Adding the three second-query studies',add([('Q58','ZS-uni','L',np.nan),('Q59','ZS-uni','L',np.nan),('Q60','ZS-uni','L',np.nan),('Q58','FT','W',np.nan),('Q59','FT','T',np.nan)])),
  ('Adding the two with point errors',add([('Q58','ZS-uni','L',np.nan),('Q59','ZS-uni','L',np.nan),('Q58','FT','W',np.nan),('Q59','FT','T',np.nan)]))]
 R['zs_sensitivity']=[summary(n,d) for n,d in V]
@@ -187,4 +209,41 @@ for name,d in [('all studies',pz),('without the poster',pz[pz.sid!='R012'])]:
     t=dict(set=name,studies=len(y),lower=lo,higher=hi,sign_p=round(binomtest(lo,lo+hi,.5).pvalue,3),wilcoxon_p=round(float(wilcoxon(y).pvalue),3),
         geometric_mean=round(float(np.exp(y.mean())),2),ci=[round(float(x),2) for x in np.exp(np.percentile(bs,[2.5,97.5]))])
     R['zs_ratio_tests'].append(t); print(t)
+
+# ---- breakdowns reported in the revision ----
+def cell(d):
+    c=vc(d); q=d.ratio.dropna(); w,l=c['W'],c['L']
+    return dict(n=len(d),studies=int(d.sid.nunique()),**c,sign_p=round(binomtest(w,w+l,.5).pvalue,3) if w+l else None,
+        ratios=len(q),median=round(float(q.median()),2) if len(q) else None,median_ci=med_interval(d) if len(d) else None)
+for col in ['parity','overlap_class','base_config','hclass','pair_selection','metric_class','load_level','baseline_class','publication','test_window']:
+    R['by_'+col]={f'{g}|{k}':cell(d) for g in ['ZS-uni','ZS-cov','FT'] for k,d in rows[rows.regime==g].groupby(col)}
+    R['by_'+col].update({f'adapted|{k}':cell(d) for k,d in rows[rows.regime!='ZS-uni'].groupby(col)})
+# the combined rows of Table IV
+for col,src,mp in [('baseline_group','baseline_class',{'Stat':'statistical, linear or kernel','Lin':'statistical, linear or kernel','Kernel':'statistical, linear or kernel','Tree':'tree ensemble','NN':'neural'}),
+                   ('setup_group','base_config',{'validation':'validation or training data','training data':'validation or training data'})]:
+    g_=rows[src].map(lambda v: mp.get(v,v))
+    R['by_'+col]={f'{g}|{k}':cell(d) for g in ['ZS-uni','ZS-cov','FT'] for k,d in rows[rows.regime==g].groupby(g_[rows.regime==g])}
+    R['by_'+col].update({f'adapted|{k}':cell(d) for k,d in rows[rows.regime!='ZS-uni'].groupby(g_[rows.regime!='ZS-uni'])})
+R['thresholds']=[]
+for t_ in [0.0,0.01,0.02,0.05,0.10]:
+    d=margin(t_) if t_!=0.02 else rows
+    for g in ['ZS-uni','ZS-cov','FT']: R['thresholds'].append(dict(threshold=t_,regime=g,**{k:v for k,v in cell(d[d.regime==g]).items() if k in ('n','W','T','M','L','sign_p')}))
+# within-study contrasts, one value per study, restricted to studies whose conditions the second coding found identical
+V_={}
+for f in sorted(glob.glob('verify/out_*.json')):
+    for o in json.load(open(f)): V_[o['ref']]=o
+s2r=json.load(open('data/sid2ref.json'))
+same={s for s in rows.sid.unique() if V_.get(s2r[s][0],{}).get('same_conditions')=='yes'}
+ps=rows.dropna(subset=['ratio']).groupby(['sid','regime']).ratio.apply(lambda x:np.exp(np.log(x).mean())).unstack()
+R['within']={}
+for a_,b_ in [('ZS-uni','ZS-cov'),('ZS-uni','FT')]:
+    for lab,q in [('all pairs',ps[[a_,b_]].dropna()),('identical conditions',ps.loc[ps.index.isin(same),[a_,b_]].dropna())]:
+        z=np.log(q[a_]/q[b_]).values; k=int((z>0).sum()); g=np.random.default_rng(20261218)
+        bs=np.median(z[g.integers(0,len(z),(B,len(z)))],axis=1)
+        R['within'][f'{a_}|{b_}|{lab}']=dict(studies=len(z),improved=k,worse=int((z<0).sum()),p=round(binomtest(k,len(z),.5).pvalue,4),
+            median=round(float(np.exp(np.median(z))),3),ci=[round(float(v),2) for v in np.exp(np.percentile(bs,[2.5,97.5]))],
+            improved_over_2pct=int((z>np.log(1/0.98)).sum()))
+for k_ in ['by_parity','by_overlap_class','by_base_config','by_hclass','by_pair_selection','by_metric_class','by_load_level','by_baseline_class','by_publication','by_test_window','within']:
+    print(k_); [print('   ',a_,b_) for a_,b_ in R[k_].items()]
+for r in R['thresholds']: print(r)
 json.dump(R,open('regime_stats_output.json','w'),indent=1,default=str)

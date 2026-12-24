@@ -8,7 +8,7 @@ from scipy.stats import binomtest
 exec(open('verify/sens.py').read().split("B=20000")[0])
 O={o['ref']:o for o in out}
 # agreement is between the two codings as first made, before the source check corrected the first one
-f=pd.read_csv('data/first_coding.csv')
+f=pd.read_csv('data/first_coding.csv'); f=f[f.ref.isin(r.ref)]
 b=pd.DataFrame([dict(ref=o['ref'],regime=g,verdict=v.get('verdict'),ratio=v.get('error_ratio')) for o in out for g,v in (o.get('regimes') or {}).items()])
 f1=f.groupby(['ref','regime']).agg(verdict=('verdict','first'),ratio=('error_ratio',lambda x: np.exp(np.log(x.dropna()).mean()) if x.notna().any() else np.nan)).reset_index()
 m=f1.merge(b,on=['ref','regime'],how='outer',suffixes=('_o','_b'),indicator=True)

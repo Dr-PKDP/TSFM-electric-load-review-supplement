@@ -1,6 +1,7 @@
 import json,glob,pandas as pd,numpy as np
 from scipy.stats import binomtest
 r=pd.read_pickle('data/rows81b.pkl'); s2r=json.load(open('data/sid2ref.json'))
+r=r[r.study!='R244']  # [R244] excluded: target data set not identified (data/eligibility_audit.csv)
 r['ref']=r.study.map(lambda s: s2r[s][0])
 out=[]
 for f in sorted(glob.glob('verify/out_*.json')): out+=json.load(open(f))
@@ -10,7 +11,8 @@ for o in out:
     for g,v in (o.get('regimes') or {}).items():
         rows.append(dict(ref=o['ref'],regime=g,verdict=v.get('verdict'),ratio=v.get('error_ratio')))
 b=pd.DataFrame(rows)
-o_=r.groupby(['ref','regime']).agg(verdict=('verdict','first'),ratio=('error_ratio',lambda x: np.exp(np.log(x.dropna()).mean()) if x.notna().any() else np.nan)).reset_index()
+# two rows of one study and regime with different verdicts (study R015 only) count as one tie, as in the main analysis
+o_=r.groupby(['ref','regime']).agg(verdict=('verdict',lambda v: v.iloc[0] if v.nunique()==1 else 'T'),ratio=('error_ratio',lambda x: np.exp(np.log(x.dropna()).mean()) if x.notna().any() else np.nan)).reset_index()
 def merged():
     k=o_.merge(b,on=['ref','regime'],how='outer',suffixes=('_o','_b'))
     k['verdict']=k.verdict_b.fillna(k.verdict_o); k['ratio']=k.ratio_b.fillna(k.ratio_o); return k[['ref','regime','verdict','ratio']]
