@@ -31,7 +31,6 @@ ref,study,regime,verdict,error_ratio,tuning,pretraining_overlap,n_tsfm_candidate
 61,R022,FT,M,,not reported,none documented,,
 21,R025,ZS-uni,L,1.925,not reported,none documented,,
 21,R025,FT,W,0.581,not reported,none documented,,
-59,R026,FT,W,0.853,not reported,documented dataset overlap,,
 34,R038,ZS-uni,W,0.945,not reported,none documented,,
 34,R038,FT,W,0.788,not reported,none documented,,
 35,R044,ZS-uni,W,0.953,fixed configuration,none documented,,

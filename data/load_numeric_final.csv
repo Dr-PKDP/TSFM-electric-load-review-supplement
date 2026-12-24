@@ -32,7 +32,6 @@ R019,ZS-cov,W,Load-end-use,NN,Y,F,Peer,N,1,-0.29437106060257756,0.745,sq,adapted
 R019,FT,W,Load-end-use,NN,Y,F,Peer,N,1,-0.24079848655293046,0.786,sq,adapted,adapted
 R025,ZS-uni,L,Load-end-use,NN,NR,F,Peer,N,1,0.6549259677397475,1.925,abs,ZS-uni,ZS-uni
 R025,FT,W,Load-end-use,NN,NR,F,Peer,N,1,-0.5430045221302259,0.581,abs,adapted,adapted
-R026,FT,W,Load-end-use,NN,NR,F,Pre,Y,1,-0.16251892949777494,0.85,sq,adapted,adapted
 R038,ZS-uni,W,Load-end-use,Tree,NR,F,Peer,N,2,-0.13926206733350766,0.87,sq,ZS-uni,ZS-uni
 R038,FT,W,Load-end-use,Tree,NR,F,Peer,N,2,-0.24974423311138874,0.779,sq,adapted,adapted
 R044,ZS-uni,W,Load-end-use,Stat,N,F,Peer,N,1,-0.0481403753279349,0.953,mix,ZS-uni,ZS-uni

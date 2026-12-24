@@ -29,7 +29,7 @@ works where title-abstract-keywords has ((("foundation model*" or "pretrained" o
 - Eligible new load studies: W4404649510 (arXiv 2411.14421; ComStock buildings; zero-shot univariate loss, fine-tuned win), W7220907881 (arXiv 2610.08538; SMART-DS customers and transformers; zero-shot univariate loss, LoRA fine-tuned tie), W7166830166 (arXiv 2606.31804; CKW smart meters; interval metric only; zero-shot univariate loss, no fine-tuning).
 - W4413060389 (Lag-Llama, hypermarket load) is the same study as included study R025 (Szabados and Obadovics, manuscript reference [19]).
 - Not assessable without full-text access: W7169765017 (appliance-level load, ISMIS 2026), W7128924986 (J. Clean. Prod. 2026) and W7214039764 (net-load fine-tuning under extreme weather).
-- The three eligible studies are not added to the 46-study analysis. The effect of adding them is reported in Section V of the manuscript: zero-shot univariate baseline wins 15 of 45 (33%); fine-tuned wins 19 of 23.
+- The three eligible studies are not added to the 45-study analysis. The effect of adding them is reported in Section V of the manuscript: zero-shot univariate baseline wins 15 of 45 (33%); fine-tuned wins 18 of 22.
 
 ## Selection counts (corrected)
 
@@ -51,14 +51,15 @@ works where title-abstract-keywords has ((("foundation model*" or "pretrained" o
 | New load studies | 30 |
 | Removed at reference verification: new studies R195 and R335 | 2 |
 | Removed after coding: dissertation R093 (source quality) | 1 |
-| New load studies retained | 27 |
+| Removed after coding: R026 (model and baselines scored on different test windows) | 1 |
+| New load studies retained | 26 |
 | Earlier load studies | 21 (19 matched by DOI, S04 through R427, S15 screened out and retained) |
 | Removed at reference verification: earlier study S34 | 1 |
 | Removed at the source check: earlier study S19 (load tables repeat R015) | 1 |
 | Earlier load studies retained | 19 |
-| Included studies | 46 |
+| Included studies | 45 |
 
-Arithmetic: 565 - 382 = 183; 183 - 45 = 138; 138 = 62 + 76; 76 = 21 + 55; 55 = 23 + 1 + 1 + 30; 30 - 2 - 1 = 27; 21 - 2 = 19; 27 + 19 = 46.
+Arithmetic: 565 - 382 = 183; 183 - 45 = 138; 138 = 62 + 76; 76 = 21 + 55; 55 = 23 + 1 + 1 + 30; 30 - 2 - 1 - 1 = 26; 21 - 2 = 19; 26 + 19 = 45.
 
 Query recall of the 19 retained earlier load studies: 19 of 19 retrieved (S43 as R423 and S54 as R500); 18 of 19 passed screening.
 
@@ -70,7 +71,7 @@ Full-text exclusion codes: E1 not load, price, solar, wind or heat (7); E3 softw
 - Eligibility: numeric results for at least one pretrained TSFM and at least one baseline fitted on the target data without external pretraining, on electric load forecasting (system level or end use).
 - Coding: language-model agents read retrievable full texts and recorded, per study and regime, the best TSFM, the best baseline, the primary metric, both values, the verdict, baseline tuning, overlap with pretraining data and reading depth.
 - Validation, first check: two further language-model readers re-extracted 20 comparisons drawn at random from the new full-text studies (seed 20261218). All 20 verdicts matched; error ratios agreed within 0.05 in 15 of 20 pairs.
-- Validation, second recoding: six language-model readers, blind to the coded values, re-extracted all 51 studies coded at that time (prompt and outputs in `verify/`). For the 46 retained studies, verdicts of the first coding and the recoding agreed in 60 of 70 common units (kappa 0.74); error ratios agreed within 0.05 in 45 of 61 pairs; tuning category in 34 of 46 studies (kappa 0.61); documented overlap in 40 of 46. Results are in the workbook sheets Recoding_units, Recoding_studies, Recoding_agreement and Recoding_sensitivity. The coded values were afterwards checked against the source texts by a language model and corrected. No human has checked these decisions; `Hand_check_priority.csv` lists the items to adjudicate.
+- Validation, second recoding: six language-model readers, blind to the coded values, re-extracted all 51 studies coded at that time (prompt and outputs in `verify/`). For the 45 retained studies, verdicts of the first coding and the recoding agreed in 59 of 69 common units (kappa 0.74); error ratios agreed within 0.05 in 44 of 60 pairs; tuning category in 33 of 45 studies (kappa 0.60); documented overlap in 39 of 45. Results are in the workbook sheets Recoding_units, Recoding_studies, Recoding_agreement and Recoding_sensitivity. The coded values were afterwards checked against the source texts by a language model and corrected. No human has checked these decisions; `Hand_check_priority.csv` lists the items to adjudicate.
 
 ## Disclosures
 

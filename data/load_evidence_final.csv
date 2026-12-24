@@ -39,7 +39,6 @@ R019,FT,W,R019,Load-end-use,NN,Y,F,N,Peer,new,adapted
 R022,FT,M,R022,Load-end-use,NN,Y,F,N,Peer,new,adapted
 R025,ZS-uni,L,R025,Load-end-use,NN,NR,F,N,Peer,new,ZS-uni
 R025,FT,W,R025,Load-end-use,NN,NR,F,N,Peer,new,adapted
-R026,FT,W,R026,Load-end-use,NN,NR,F,Y,Pre,new,adapted
 R038,ZS-uni,W,R038,Load-end-use,Tree,NR,F,N,Peer,new,ZS-uni
 R038,FT,W,R038,Load-end-use,Tree,NR,F,N,Peer,new,adapted
 R044,ZS-uni,W,R044,Load-end-use,Stat,N,F,N,Peer,new,ZS-uni

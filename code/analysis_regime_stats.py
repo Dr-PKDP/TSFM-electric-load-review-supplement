@@ -70,10 +70,6 @@ print('paired adapted',R['paired_adapted'])
 e=ev[ev.sid!='S15']; a=e[e.grp=='ZS-uni']; b=e[e.grp=='adapted']
 R['without_S15']=dict(loss_diff=round(float((a.verdict=='L').mean()-(b.verdict=='L').mean())*100,1),ci=[round(float(x)) for x in diff_ci(a,b)])
 print('without S15',R['without_S15'])
-# sensitivity: without R026, whose model and baselines are scored on unequal test windows
-e=ev[ev.sid!='R026']; a=e[e.grp=='ZS-uni']; b=e[e.grp=='adapted']
-R['without_R026']=dict(loss_diff=round(float((a.verdict=='L').mean()-(b.verdict=='L').mean())*100,1),ci=[round(float(x),1) for x in diff_ci(a,b)])
-print('without R026',R['without_R026'])
 # metric class
 mc=nu.groupby(['mclass','grp']).agg(n=('ratio','size'),studies=('sid','nunique'),med=('ratio','median')).round(3).reset_index()
 print(mc.to_string()); R['mclass']=mc.to_dict('records')
@@ -161,9 +157,9 @@ V=[('Main analysis',rows),
  ('System load only',keep(rows.load_level=='system')),
  ('Without the poster with ratio 42.3',keep(rows.sid!='R012')),
  ('Baselines given the target history only',history_only()),
- ('Operator forecast as baseline in [19]',operator_forecast()),
+ ('Operator forecast as baseline in [20]',operator_forecast()),
  ('With the excluded dissertation',add([('R093','ZS-uni','L',1.124),('R093','FT','W',0.885)])),
- ('[19] zero-shot with weather only (tie)',rows.assign(verdict=np.where((rows.sid=='R479')&(rows.regime=='ZS-cov'),'T',rows.verdict),ratio=np.where((rows.sid=='R479')&(rows.regime=='ZS-cov'),980/1014,rows.ratio))),
+ ('[20] zero-shot with weather only (tie)',rows.assign(verdict=np.where((rows.sid=='R479')&(rows.regime=='ZS-cov'),'T',rows.verdict),ratio=np.where((rows.sid=='R479')&(rows.regime=='ZS-cov'),980/1014,rows.ratio))),
  ('Adding the three second-query studies',add([('Q58','ZS-uni','L',np.nan),('Q59','ZS-uni','L',np.nan),('Q60','ZS-uni','L',np.nan),('Q58','FT','W',np.nan),('Q59','FT','T',np.nan)])),
  ('Adding the two with point errors',add([('Q58','ZS-uni','L',np.nan),('Q59','ZS-uni','L',np.nan),('Q58','FT','W',np.nan),('Q59','FT','T',np.nan)]))]
 R['zs_sensitivity']=[summary(n,d) for n,d in V]
